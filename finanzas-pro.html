@@ -1,455 +1,636 @@
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>FINANCIAL | ALVARO MV</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22 font-weight=%22bold%22 fill=%22%2310b981%22>$</text></svg>">
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        background: '#050505',
-                        surface: '#0f0f0f',
-                        surfaceHighlight: '#1A1A1A',
-                        border: '#27272a',
-                        primary: '#3b82f6', 
-                        success: '#10b981',
-                        danger: '#ef4444', 
-                        warning: '#f59e0b',
-                    },
-                    fontFamily: {
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                        sans: ['"Inter"', 'sans-serif'],
-                    },
-                    boxShadow: {
-                        'glow': '0 0 20px -5px rgba(59, 130, 246, 0.15)',
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
-
-        body { 
-            background-color: #050505; 
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.08) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
-            color: #e2e8f0; 
-            font-family: 'Inter', sans-serif; 
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .text-neon-green { color: #10b981; text-shadow: 0 0 10px rgba(16, 185, 129, 0.6), 0 0 20px rgba(16, 185, 129, 0.3); }
-        .text-neon-red { color: #ef4444; text-shadow: 0 0 10px rgba(239, 68, 68, 0.6), 0 0 20px rgba(239, 68, 68, 0.3); }
-        .text-neon-white { color: #ffffff; text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
-
-        .bento-card {
-            background: rgba(20, 20, 22, 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.05); transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-        }
-        .bento-card:hover {
-            border-color: rgba(255, 255, 255, 0.15); background: rgba(30, 30, 35, 0.7);
-            transform: translateY(-2px); box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5);
-        }
-
-        .glass-header { background: rgba(5, 5, 5, 0.9); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
-        select option { background-color: #050505; color: #fff; padding: 10px; }
-        .no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6); cursor: pointer; }
-
-        .card-gradient {
-            background: linear-gradient(135deg, #0f172a 0%, #020617 100%); position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.08);
-        }
-        .card-gradient::before {
-            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 50%); transform: rotate(30deg); pointer-events: none;
-        }
-        .chip { background: linear-gradient(135deg, #fbbf24 0%, #b45309 100%); border-radius: 4px; position: relative; }
-        .chip::after {
-            content: ''; position: absolute; inset: 0;
-            background: repeating-linear-gradient(90deg, transparent 0, transparent 2px, rgba(0,0,0,0.3) 2px, rgba(0,0,0,0.3) 3px); border-radius: 4px;
-        }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-enter { animation: fadeIn 0.5s ease-out forwards; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#050505">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<meta name="robots" content="noindex,nofollow">
+<title>FINANCIAL | ALVARO MV</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22 font-weight=%22bold%22 fill=%22%2310b981%22>$</text></svg>">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+tailwind.config = { darkMode: 'class', theme: { extend: {
+  colors: { background:'#050505', surface:'#0f0f0f', primary:'#3b82f6', success:'#10b981', danger:'#ef4444', warning:'#f59e0b' },
+  fontFamily: { mono: ['"JetBrains Mono"','monospace'], sans: ['"Inter"','sans-serif'] } } } };
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+body { background-color:#050505; background-image: radial-gradient(at 0% 0%, rgba(59,130,246,.08) 0, transparent 50%), radial-gradient(at 100% 0%, rgba(16,185,129,.05) 0, transparent 50%); color:#e2e8f0; font-family:'Inter',sans-serif; -webkit-tap-highlight-color:transparent; }
+.bento { background:rgba(20,20,22,.6); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,.06); border-radius:1rem; }
+.glass { background:rgba(5,5,5,.9); backdrop-filter:blur(20px); border-bottom:1px solid rgba(255,255,255,.05); }
+.card-gradient { background:linear-gradient(135deg,#0f172a 0%,#020617 100%); position:relative; overflow:hidden; border:1px solid rgba(255,255,255,.08); border-radius:1rem; }
+.card-gradient::before { content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:radial-gradient(circle, rgba(255,255,255,.05) 0%, transparent 50%); transform:rotate(30deg); pointer-events:none; }
+.chip { background:linear-gradient(135deg,#fbbf24 0%,#b45309 100%); border-radius:4px; width:2.25rem; height:1.6rem; }
+.label { font-size:10px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:#64748b; }
+.sec { display:flex; align-items:center; gap:.5rem; }
+.sec h2 { font-size:.7rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.2em; }
+.sec::after { content:''; flex:1; height:1px; background:rgba(255,255,255,.08); margin-left:1rem; }
+.bar { height:6px; border-radius:999px; background:rgba(255,255,255,.08); overflow:hidden; }
+.bar > div { height:100%; border-radius:999px; transition:width .5s; }
+.pill { padding:.45rem .8rem; border-radius:.6rem; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.03); font-size:.78rem; color:#cbd5e1; cursor:pointer; user-select:none; }
+.pill.on { border-color:#3b82f6; background:rgba(59,130,246,.15); color:#fff; }
+.tab { padding:.5rem .7rem; font-size:.72rem; font-weight:700; color:#64748b; border-bottom:2px solid transparent; white-space:nowrap; cursor:pointer; }
+.tab.on { color:#fff; border-color:#3b82f6; }
+.inp { width:100%; background:#0b0b0c; border:1px solid rgba(255,255,255,.1); border-radius:.6rem; padding:.65rem .8rem; color:#fff; outline:none; font-size:.9rem; }
+.inp:focus { border-color:#3b82f6; }
+.big-inp { font-family:'JetBrains Mono',monospace; font-size:2rem; font-weight:700; text-align:center; }
+input[type="date"]::-webkit-calendar-picker-indicator { filter:invert(.6); }
+.no-scrollbar::-webkit-scrollbar { display:none; } .no-scrollbar { scrollbar-width:none; }
+.fade { animation:fadeIn .4s ease-out; } @keyframes fadeIn { from { opacity:0; transform:translateY(8px);} to { opacity:1; transform:none; } }
+.neg { color:#ef4444; } .pos { color:#10b981; }
+.hidden { display:none !important; }
+</style>
 </head>
-<body class="min-h-screen pb-32 selection:bg-primary/30 selection:text-white">
+<body class="min-h-screen pb-32">
 
-    <script>
-        const BASE_URL_PERSONAL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOdBRmrPd4KcOxECZQt0uTNqkJ64uGVL_toRiSPjzKwx8zxEhPvHvaC7_qQeQn3GadcJpiObSS9sK0/pub?gid=39611097&single=true&output=csv";
-        const BASE_URL_EMPRESA = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOdBRmrPd4KcOxECZQt0uTNqkJ64uGVL_toRiSPjzKwx8zxEhPvHvaC7_qQeQn3GadcJpiObSS9sK0/pub?gid=1240076781&single=true&output=csv";
-        const BASE_URL_CONFIG = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOdBRmrPd4KcOxECZQt0uTNqkJ64uGVL_toRiSPjzKwx8zxEhPvHvaC7_qQeQn3GadcJpiObSS9sK0/pub?gid=238892353&single=true&output=csv";
-        const BASE_URL_P2P = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOdBRmrPd4KcOxECZQt0uTNqkJ64uGVL_toRiSPjzKwx8zxEhPvHvaC7_qQeQn3GadcJpiObSS9sK0/pub?gid=1989801483&single=true&output=csv";
-    </script>
+<!-- LOGIN -->
+<section id="view-login" class="hidden min-h-screen flex items-center justify-center p-6">
+  <form id="login-form" class="bento p-8 w-full max-w-sm space-y-4">
+    <div class="flex items-center gap-3 mb-2">
+      <div class="w-9 h-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center"><i data-lucide="lock" class="w-4 h-4 text-primary"></i></div>
+      <div><div class="text-sm font-bold text-white">FINANCIAL <span class="text-slate-500">ALVARO</span></div><div class="text-[10px] text-slate-500">Acceso privado</div></div>
+    </div>
+    <input id="login-email" type="email" autocomplete="username" class="inp" placeholder="Email" required>
+    <input id="login-pass" type="password" autocomplete="current-password" class="inp" placeholder="Contraseña" required>
+    <button class="w-full py-3 rounded-lg bg-primary text-white font-bold text-sm">Entrar</button>
+    <p id="login-msg" class="text-xs text-danger min-h-[1rem]"></p>
+  </form>
+</section>
 
-    <header class="fixed top-0 w-full glass-header z-50 h-auto md:h-16 py-3 md:py-0 flex items-center transition-all">
-        <div class="w-full max-w-[1800px] mx-auto px-5 md:px-6 flex flex-col md:flex-row justify-between items-center gap-3 md:gap-0">
-            <div class="flex items-center gap-6 w-full md:w-auto justify-between md:justify-start">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shadow-[0_0_15px_rgba(59,130,246,0.3)]">
-                        <i data-lucide="layout-grid" class="w-4 h-4 text-primary"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-sm font-bold tracking-tight text-white leading-tight">FINANCIAL <span class="text-slate-500">ALVARO</span></h1>
-                        <div class="flex items-center gap-2">
-                            <span class="text-[9px] text-success font-mono tracking-wider bg-success/10 px-1 rounded">V9.7 PAYROLL</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="openGoalsModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 transition-colors text-xs font-bold text-slate-300">
-                        <i data-lucide="target" class="w-3 h-3 text-danger"></i> <span class="hidden sm:inline">METAS</span>
-                    </button>
-                    <button onclick="reloadData()" class="p-2 rounded-lg hover:bg-white/5 text-slate-500 hover:text-white transition-colors">
-                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="refresh-icon"></i>
-                    </button>
-                </div>
-            </div>
-            <div class="w-full md:w-auto flex items-center gap-3 bg-surface border border-white/5 rounded-lg p-1 justify-between md:justify-start">
-                <div class="hidden xl:flex gap-1 border-r border-white/10 pr-2 mr-2">
-                    <button onclick="setQuickRange(7)" class="px-2 py-1 text-[10px] font-bold text-slate-400 hover:text-white hover:bg-white/5 rounded">7D</button>
-                    <button onclick="setQuickRange(14)" class="px-2 py-1 text-[10px] font-bold text-slate-400 hover:text-white hover:bg-white/5 rounded">14D</button>
-                    <button onclick="setQuickRange(365)" class="px-2 py-1 text-[10px] font-bold text-slate-400 hover:text-white hover:bg-white/5 rounded">YTD</button>
-                </div>
-                <div id="controls-month" class="flex items-center">
-                    <select id="filter-month" class="bg-transparent text-xs text-slate-300 px-2 py-1 outline-none font-medium hover:text-white cursor-pointer" onchange="applyFilter()">
-                        <option value="0">ENE</option><option value="1">FEB</option><option value="2">MAR</option><option value="3">ABR</option><option value="4">MAY</option><option value="5">JUN</option><option value="6">JUL</option><option value="7">AGO</option><option value="8">SEP</option><option value="9">OCT</option><option value="10">NOV</option><option value="11">DIC</option>
-                    </select>
-                    <select id="filter-year" class="bg-transparent text-xs text-slate-300 px-2 py-1 outline-none font-mono hover:text-white cursor-pointer" onchange="applyFilter()">
-                        <option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option>
-                    </select>
-                </div>
-                <div id="controls-range" class="hidden flex items-center gap-2 px-2">
-                    <input type="date" id="date-start" class="bg-transparent text-xs text-white font-mono outline-none w-20 md:w-24" onchange="applyFilter()">
-                    <span class="text-slate-600">/</span>
-                    <input type="date" id="date-end" class="bg-transparent text-xs text-white font-mono outline-none w-20 md:w-24" onchange="applyFilter()">
-                </div>
-                <button onclick="toggleFilterMode()" class="ml-1 p-1.5 rounded hover:bg-white/5 text-slate-400 hover:text-white transition-colors">
-                    <i data-lucide="calendar-days" class="w-3 h-3"></i>
-                </button>
-                <div class="px-3 border-l border-white/10 flex flex-col items-end">
-                    <span class="text-[8px] text-slate-500 font-bold uppercase">TC REF</span>
-                    <span class="text-xs font-mono font-bold text-success" id="tc-display">---</span>
-                </div>
-            </div>
+<!-- APP -->
+<section id="view-app" class="hidden">
+<header class="fixed top-0 w-full glass z-40">
+  <div class="max-w-[1400px] mx-auto px-5 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center"><i data-lucide="layout-grid" class="w-4 h-4 text-primary"></i></div>
+      <div><h1 class="text-sm font-bold text-white leading-tight">FINANCIAL <span class="text-slate-500">ALVARO</span></h1>
+        <span class="text-[9px] text-success font-mono bg-success/10 px-1 rounded">V10 · SUPABASE</span></div>
+    </div>
+    <div class="flex items-center gap-1">
+      <div class="px-3 flex flex-col items-end"><span class="text-[8px] text-slate-500 font-bold uppercase">TC P2P</span><span class="text-xs font-mono font-bold text-success" id="tc-display">—</span></div>
+      <button onclick="loadAll()" class="p-2 rounded-lg hover:bg-white/5 text-slate-400" title="Actualizar"><i data-lucide="refresh-cw" class="w-4 h-4" id="refresh-icon"></i></button>
+      <button onclick="openSettings()" class="p-2 rounded-lg hover:bg-white/5 text-slate-400" title="Ajustes"><i data-lucide="settings" class="w-4 h-4"></i></button>
+      <button onclick="logout()" class="p-2 rounded-lg hover:bg-white/5 text-slate-400" title="Salir"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+    </div>
+  </div>
+</header>
+
+<main class="pt-20 px-5 max-w-[1400px] mx-auto space-y-8" id="main">
+  <div id="not-owner" class="hidden bento p-4 text-sm text-danger">Esta cuenta no es la dueña del sistema: no tiene acceso a los datos.</div>
+
+  <!-- HOY -->
+  <div id="routine" class="space-y-2"></div>
+
+  <!-- SEMANA -->
+  <div class="space-y-4">
+    <div class="sec"><i data-lucide="wallet" class="w-4 h-4 text-success"></i><h2>Semana · Yape</h2></div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bento p-6 md:col-span-2 relative overflow-hidden">
+        <div class="flex justify-between items-start">
+          <span class="label">Disponible esta semana</span>
+          <span class="text-[10px] text-slate-500 font-mono" id="sem-rango"></span>
         </div>
-    </header>
+        <div class="text-6xl font-mono font-bold tracking-tighter mt-3" id="sem-disp">—</div>
+        <div class="mt-4 bar"><div id="sem-bar" class="bg-success" style="width:0%"></div></div>
+        <div class="mt-2 flex justify-between text-xs text-slate-400 font-mono"><span id="sem-gastado"></span><span id="sem-dia"></span></div>
+        <div class="absolute -right-10 -bottom-10 w-56 h-56 bg-success/5 rounded-full blur-3xl"></div>
+      </div>
+      <div class="bento p-6 flex flex-col justify-between gap-3">
+        <div><span class="label">Cuadre con tu saldo BCP</span>
+          <p class="text-xs text-slate-400 mt-2">Si tu saldo real no coincide con el disponible, la diferencia es gasto sin registrar.</p></div>
+        <div class="flex gap-2"><input id="cuadre-saldo" type="number" inputmode="decimal" step="0.01" class="inp font-mono" placeholder="Saldo BCP S/">
+          <button onclick="doCuadre()" class="px-4 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">Cuadrar</button></div>
+        <p id="cuadre-msg" class="text-xs text-slate-400 min-h-[1rem]"></p>
+      </div>
+    </div>
+  </div>
 
-    <main class="pt-32 md:pt-24 px-5 md:px-6 max-w-[1800px] mx-auto opacity-0 transition-opacity duration-700 space-y-10" id="dashboard-content">
+  <!-- TARJETAS -->
+  <div class="space-y-4">
+    <div class="sec"><i data-lucide="credit-card" class="w-4 h-4 text-primary"></i><h2>Tarjetas · ciclo <span id="ciclo-rango" class="font-mono normal-case tracking-normal"></span></h2></div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="cards"></div>
+  </div>
 
-        <div class="space-y-5">
-            <div class="flex items-center gap-2 px-1">
-                <i data-lucide="building-2" class="w-4 h-4 text-primary"></i>
-                <h2 class="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">Empresa (Business Core)</h2>
-                <div class="h-px bg-white/10 flex-1 ml-4"></div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6"> 
-                <div class="col-span-1 md:col-span-3 bento-card rounded-2xl p-6 md:p-8 relative group overflow-hidden cursor-pointer flex flex-col justify-between" onclick="openProfitModal()" id="card-profit">
-                    <div class="absolute top-4 right-4 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
-                        <div class="bg-white/10 p-1.5 rounded-lg backdrop-blur-md"><i data-lucide="expand" class="w-4 h-4 text-white"></i></div>
-                    </div>
-                    <div class="relative z-10">
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Profit Neto</span>
-                            <div class="flex items-center gap-2">
-                                <span class="text-[9px] text-slate-500 uppercase">Meta: <span id="goal-profit-display" class="text-slate-300">$0</span></span>
-                                <div class="w-16 h-1 bg-white/10 rounded-full overflow-hidden"><div id="goal-profit-bar" class="h-full bg-primary" style="width: 0%"></div></div>
-                            </div>
-                        </div>
-                        <div class="text-6xl md:text-7xl font-mono font-bold tracking-tighter transition-colors duration-300 break-words" id="biz-profit">$0.00</div>
-                        <div class="mt-6 p-3 bg-black/20 rounded-xl border border-white/5 max-w-lg">
-                            <div class="flex justify-between text-[10px] text-slate-400 mb-1 uppercase font-bold"><span>Retenido USD</span><span>Movido a PEN</span></div>
-                            <div class="flex items-center gap-2">
-                                <span class="font-mono text-xs text-primary" id="breakdown-usd">$0.00</span>
-                                <div class="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden flex">
-                                    <div id="bar-usd" class="h-full bg-primary" style="width: 50%"></div>
-                                    <div id="bar-pen" class="h-full bg-slate-600" style="width: 50%"></div>
-                                </div>
-                                <span class="font-mono text-xs text-slate-400" id="breakdown-pen">$0.00</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-all duration-500"></div>
-                </div>
-
-                <div class="col-span-1 md:col-span-1 flex flex-col gap-6">
-                    <div class="bento-card rounded-2xl p-6 flex flex-col justify-center h-auto md:h-full border-l-2 border-success/30">
-                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Ingresos Totales</span>
-                        <div class="text-3xl font-mono font-bold text-success" id="biz-ingresos">$0.00</div>
-                    </div>
-                    <div class="bento-card rounded-2xl p-6 flex flex-col justify-center h-auto md:h-full border-l-2 border-danger/30 cursor-pointer hover:bg-danger/5 transition-colors" onclick="openDetails('EMPRESA_GASTOS')">
-                        <div class="flex justify-between items-center mb-2"><span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Gastos Op.</span><i data-lucide="search" class="w-3 h-3 text-slate-600"></i></div>
-                        <div class="text-3xl font-mono font-bold text-danger" id="biz-gastos">$0.00</div>
-                        <span class="text-[9px] text-slate-600 mt-1">Ver detalles</span>
-                    </div>
-                </div>
-            </div>
+  <!-- MES -->
+  <div class="space-y-4">
+    <div class="sec"><i data-lucide="pie-chart" class="w-4 h-4 text-warning"></i><h2>Mes · presupuesto</h2></div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="bento p-6 lg:col-span-2">
+        <div class="flex justify-between items-end mb-4">
+          <div><span class="label">Gastado / presupuesto</span><div class="text-3xl font-mono font-bold mt-1" id="mes-total">—</div></div>
+          <span class="text-xs text-slate-500 font-mono" id="mes-nomina"></span>
         </div>
-
-        <div class="space-y-5">
-            <div class="flex items-center gap-2 px-1">
-                <i data-lucide="user" class="w-4 h-4 text-warning"></i>
-                <h2 class="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">Personal Finance</h2>
-                <div class="h-px bg-white/10 flex-1 ml-4"></div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6"> <div class="col-span-1 bento-card rounded-2xl p-6 flex flex-col justify-center relative overflow-hidden h-auto md:h-full min-h-[160px]">
-                    <div class="relative z-10">
-                        <div class="flex items-center gap-2 mb-2">
-                            <i data-lucide="briefcase" class="w-4 h-4 text-primary"></i>
-                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Nómina Real</span>
-                        </div>
-                        <div class="text-3xl font-mono font-bold text-white" id="per-nomina-usd">$0.00</div>
-                        <div class="text-xs text-slate-400 mt-1 font-mono" id="per-nomina-pen">aprox S/ 0.00</div>
-                    </div>
-                    <div class="absolute bottom-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl"></div>
-                </div>
-
-                <div class="col-span-1 bento-card rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden h-auto md:h-full min-h-[160px]">
-                    <div class="relative z-10 flex justify-between items-start">
-                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Balance Disp.</span>
-                        <i data-lucide="piggy-bank" class="w-5 h-5 text-warning"></i>
-                    </div>
-                    <div class="relative z-10">
-                        <div class="text-3xl font-mono font-bold text-neon-white" id="per-saldo">S/ 0.00</div>
-                        <div class="mt-2 flex flex-wrap items-center gap-2">
-                            <span class="text-[9px] text-slate-500 uppercase">Meta: <span id="goal-save-display" class="text-slate-300">S/0</span></span>
-                            <div id="health-indicator" class="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-white/10 text-slate-300 border border-white/10">---</div>
-                        </div>
-                    </div>
-                    <div class="absolute bottom-0 right-0 w-24 h-24 bg-warning/10 rounded-full blur-2xl"></div>
-                </div>
-
-                <div class="col-span-1 bento-card rounded-2xl p-6 flex flex-col justify-between cursor-pointer hover:bg-white/5 transition-colors h-auto md:h-full min-h-[160px]" onclick="openDetails('PERSONAL_GASTOS')">
-                    <div class="flex justify-between items-center">
-                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Gastos Vida</span>
-                        <i data-lucide="shopping-bag" class="w-4 h-4 text-slate-600"></i>
-                    </div>
-                    <div>
-                        <div class="text-3xl font-mono font-bold text-white" id="per-gastos">S/ 0.00</div>
-                        <div class="w-full bg-white/5 h-1 rounded-full overflow-hidden mt-3">
-                            <div id="bar-gastos" class="h-full bg-warning transition-all duration-1000" style="width: 0%"></div>
-                        </div>
-                        <div class="flex justify-between mt-1 text-[9px] text-slate-500">
-                            <span>Límite: <span id="goal-limit-display">S/0</span></span>
-                            <span id="pct-gastos">0%</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-span-1 md:col-span-3 bento-card rounded-2xl p-0 card-gradient flex flex-col cursor-pointer shadow-lg hover:shadow-primary/20 transition-all overflow-hidden" onclick="openCreditModal()">
-                    <div class="p-5 flex justify-between items-start border-b border-white/5 bg-white/5">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-7 chip"></div>
-                            <span class="text-[10px] font-mono text-slate-400 tracking-widest uppercase">Platinum Credit</span>
-                        </div>
-                        <i data-lucide="rss" class="w-5 h-5 text-slate-400 rotate-90"></i>
-                    </div>
-                    <div class="grid grid-cols-3 divide-x divide-white/10 bg-black/20 flex-1">
-                        <div class="p-4 flex flex-col justify-center">
-                            <span class="text-[9px] text-danger font-bold uppercase mb-1">A Pagar</span>
-                            <div class="text-[9px] text-slate-500 mb-1" id="tc-next-date-label">--</div>
-                            <span class="text-xl font-mono font-bold text-neon-red leading-tight" id="tc-next-amount">S/ 0</span>
-                        </div>
-                        <div class="p-4 flex flex-col justify-center">
-                            <span class="text-[9px] text-slate-300 font-bold uppercase mb-1">Ciclo Actual</span>
-                            <div class="text-[9px] text-slate-500 mb-1" id="tc-current-range-label">--</div>
-                            <span class="text-lg font-mono font-bold text-white leading-tight" id="tc-current-amount">S/ 0</span>
-                        </div>
-                        <div class="p-4 flex flex-col justify-center bg-white/5">
-                            <span class="text-[9px] text-primary font-bold uppercase mb-1">Mes Cal.</span>
-                            <div class="text-[9px] text-slate-500 mb-1" id="tc-mtd-range-label">1 - Hoy</div>
-                            <span class="text-lg font-mono font-bold text-primary leading-tight" id="tc-mtd-amount">S/ 0</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div id="mes-cats" class="space-y-3"></div>
+      </div>
+      <div class="space-y-4">
+        <div class="bento p-6 border-l-2 border-success/40">
+          <span class="label">Ahorro acumulado</span>
+          <div class="text-3xl font-mono font-bold text-success mt-1" id="ahorro-acum">—</div>
+          <div class="mt-3 bar"><div id="ahorro-bar" class="bg-success" style="width:0%"></div></div>
+          <div class="text-xs text-slate-400 mt-2 font-mono" id="ahorro-mes"></div>
+          <div class="text-xs mt-1" id="ahorro-retiros"></div>
         </div>
-
-        <div class="space-y-5 pb-8">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="bento-card rounded-2xl p-6 h-[280px]">
-                    <h3 class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">Distribución de Gastos</h3>
-                    <div class="h-[200px] relative">
-                        <canvas id="chartPersonal"></canvas>
-                    </div>
-                </div>
-                <div class="col-span-1 md:col-span-2 bento-card rounded-2xl p-0 flex flex-col overflow-hidden h-[280px]">
-                    <div class="p-4 border-b border-white/5 bg-white/5 flex justify-between items-center">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Actividad Personal Reciente</span>
-                        <i data-lucide="list" class="w-4 h-4 text-slate-600"></i>
-                    </div>
-                    <div class="flex-1 overflow-hidden relative">
-                        <div class="absolute inset-0 overflow-y-auto no-scrollbar">
-                             <table class="w-full text-left border-collapse">
-                                <tbody id="txn-list-personal" class="text-[10px] font-mono"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="bento-card rounded-2xl p-6 h-[250px] md:h-[300px]">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Tendencia de Gasto Diaria</h3>
-                </div>
-                <div class="h-full w-full pb-6">
-                    <canvas id="chartLine"></canvas>
-                </div>
-            </div>
+        <div class="bento p-6 border-l-2 border-danger/40">
+          <span class="label">Fugas (P2P fuera del día 1)</span>
+          <div class="text-3xl font-mono font-bold mt-1" id="fugas-mes">—</div>
+          <div class="text-xs text-slate-400 mt-1 font-mono" id="fugas-anio"></div>
         </div>
+      </div>
+    </div>
+  </div>
 
-    </main>
+  <!-- EVO -->
+  <div class="space-y-4">
+    <div class="sec"><i data-lucide="building-2" class="w-4 h-4 text-primary"></i><h2>Evo Launch</h2></div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bento p-5"><span class="label">Cobros mes</span><div class="text-2xl font-mono font-bold text-success mt-1" id="evo-cobros-mes">—</div></div>
+      <div class="bento p-5"><span class="label">Gastos USD mes</span><div class="text-2xl font-mono font-bold text-danger mt-1" id="evo-gastos-mes">—</div></div>
+      <div class="bento p-5"><span class="label">Retiros P2P mes</span><div class="text-2xl font-mono font-bold text-slate-200 mt-1" id="evo-p2p-mes">—</div></div>
+      <div class="bento p-5"><span class="label">Resultado mes</span><div class="text-2xl font-mono font-bold mt-1" id="evo-res-mes">—</div></div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="bento p-6 lg:col-span-2">
+        <div class="flex justify-between items-end">
+          <div><span class="label">Cobros del año vs tope SUNAT (4ta)</span><div class="text-3xl font-mono font-bold mt-1" id="sunat-pen">—</div></div>
+          <div class="text-right text-xs font-mono text-slate-400" id="sunat-usd"></div>
+        </div>
+        <div class="mt-4 bar" style="height:10px"><div id="sunat-bar" class="bg-primary" style="width:0%"></div></div>
+        <div class="mt-2 text-xs" id="sunat-msg"></div>
+      </div>
+      <div class="bento p-6 space-y-3">
+        <div><span class="label">Reserva tributaria sugerida (año)</span><div class="text-2xl font-mono font-bold text-warning mt-1" id="reserva">—</div></div>
+        <div><span class="label">Colchón objetivo</span><div class="text-lg font-mono text-slate-300" id="colchon">—</div></div>
+        <div><span class="label">Cobros sin recibo por honorarios</span><div class="text-lg font-mono" id="sin-rhe">—</div></div>
+      </div>
+    </div>
+  </div>
 
-    <div id="loading" class="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-[#050505]"><div class="relative"><div class="w-16 h-16 border-t-2 border-b-2 border-primary rounded-full animate-spin"></div><div class="absolute inset-0 flex items-center justify-center text-primary font-bold text-lg">$</div></div><span class="mt-6 text-slate-500 font-mono text-[10px] tracking-[0.2em] animate-pulse">CARGANDO...</span></div>
-    <div id="goals-modal" class="fixed inset-0 z-[150] hidden flex items-center justify-center p-4"><div class="absolute inset-0 bg-black/90 backdrop-blur-sm" onclick="closeModal('goals-modal')"></div><div class="relative w-full max-w-md bg-surface border border-white/10 rounded-2xl shadow-2xl p-6"><h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="target" class="w-5 h-5 text-danger"></i> Objetivos Mensuales</h2><div class="space-y-4"><div><label class="text-[10px] uppercase font-bold text-slate-500">Meta Profit (USD)</label><input type="number" id="input-goal-profit" class="w-full bg-black/50 border border-white/10 rounded p-2 text-white font-mono outline-none"></div><div><label class="text-[10px] uppercase font-bold text-slate-500">Límite Gasto (PEN)</label><input type="number" id="input-goal-limit" class="w-full bg-black/50 border border-white/10 rounded p-2 text-white font-mono outline-none"></div><div><label class="text-[10px] uppercase font-bold text-slate-500">Meta Ahorro (PEN)</label><input type="number" id="input-goal-save" class="w-full bg-black/50 border border-white/10 rounded p-2 text-white font-mono outline-none"></div><button onclick="saveGoals()" class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-2 rounded">GUARDAR</button></div></div></div>
-    <div id="credit-modal" class="fixed inset-0 z-[150] hidden flex items-center justify-center p-4"><div class="absolute inset-0 bg-black/90 backdrop-blur-sm" onclick="closeModal('credit-modal')"></div><div class="relative w-full max-w-4xl bg-surface border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"><div class="p-4 border-b border-white/10 flex justify-between items-center bg-surfaceHighlight"><h2 class="text-sm font-bold text-white uppercase tracking-widest flex items-center gap-2"><i data-lucide="credit-card" class="w-4 h-4 text-slate-400"></i> Detalle Crédito</h2><button onclick="closeModal('credit-modal')"><i data-lucide="x" class="w-5 h-5 text-slate-500"></i></button></div><div class="flex-1 overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/10"><div class="flex flex-col h-full bg-danger/5"><div class="p-4 border-b border-danger/10"><span class="text-[10px] text-danger font-bold uppercase block">Ciclo Cerrado (A Pagar Ya)</span><span class="text-2xl font-mono font-bold text-white" id="modal-cc-pay">S/ 0.00</span></div><div class="flex-1 overflow-y-auto p-4 space-y-2 no-scrollbar" id="list-cc-pay"></div></div><div class="flex flex-col h-full bg-surface"><div class="p-4 border-b border-white/10"><span class="text-[10px] text-slate-500 font-bold uppercase block">Ciclo Abierto (En Curso)</span><span class="text-2xl font-mono font-bold text-slate-300" id="modal-cc-curr">S/ 0.00</span></div><div class="flex-1 overflow-y-auto p-4 space-y-2 no-scrollbar" id="list-cc-curr"></div></div></div></div></div>
-    <div id="profit-modal" class="fixed inset-0 z-[150] hidden flex items-center justify-center p-4"><div class="absolute inset-0 bg-black/90 backdrop-blur-sm" onclick="closeModal('profit-modal')"></div><div class="relative w-full max-w-5xl bg-surface border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"><div class="p-4 border-b border-white/10 flex justify-between items-center bg-surfaceHighlight"><h2 class="text-sm font-bold text-white uppercase tracking-widest">Profit Breakdown</h2><button onclick="closeModal('profit-modal')"><i data-lucide="x" class="w-5 h-5 text-slate-500"></i></button></div><div class="flex-1 overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/10"><div class="flex flex-col h-full bg-success/5"><div class="p-3 border-b border-success/10 text-center"><span class="text-[10px] font-bold text-success uppercase">Ingresos</span></div><div class="flex-1 overflow-y-auto p-4 space-y-2 no-scrollbar" id="profit-pos-list"></div><div class="p-4 border-t border-success/10 text-right"><span class="font-mono text-xl font-bold text-success" id="profit-pos-total">$0.00</span></div></div><div class="flex flex-col h-full bg-danger/5"><div class="p-3 border-b border-danger/10 text-center"><span class="text-[10px] font-bold text-danger uppercase">Gastos</span></div><div class="flex-1 overflow-y-auto p-4 space-y-2 no-scrollbar" id="profit-neg-list"></div><div class="p-4 border-t border-danger/10 text-right"><span class="font-mono text-xl font-bold text-danger" id="profit-neg-total">$0.00</span></div></div></div></div></div>
-    <div id="detail-modal" class="fixed inset-0 z-[150] hidden"><div class="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity opacity-0" id="detail-overlay" onclick="closeModal('detail-modal')"></div><div class="absolute inset-y-0 right-0 w-full md:w-[480px] bg-surface border-l border-white/10 shadow-2xl transform transition-transform duration-300 translate-x-full flex flex-col" id="detail-panel"><div class="p-6 border-b border-white/10 flex justify-between items-center bg-surfaceHighlight"><h2 class="text-sm font-bold text-white uppercase tracking-widest" id="modal-title">Detalles</h2><button onclick="closeModal('detail-modal')"><i data-lucide="arrow-right" class="w-5 h-5 text-slate-500"></i></button></div><div class="flex-1 overflow-y-auto p-6 space-y-3 no-scrollbar" id="modal-content"></div><div class="p-6 border-t border-white/10 bg-surfaceHighlight text-right"><span class="text-[10px] text-slate-500 uppercase tracking-widest mr-3">Total</span><span class="text-3xl font-mono font-bold text-white" id="modal-total">0.00</span></div></div></div>
+  <!-- GRAFICOS -->
+  <div class="space-y-4">
+    <div class="sec"><i data-lucide="bar-chart-3" class="w-4 h-4 text-slate-400"></i><h2>Año</h2>
+      <select id="anio-sel" class="bg-transparent text-xs text-slate-300 outline-none font-mono" onchange="renderCharts()"></select></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bento p-5"><span class="label">Gasto personal por mes (S/)</span><div class="h-64 mt-3"><canvas id="ch-personal"></canvas></div>
+        <p class="text-[10px] text-slate-600 mt-2">Excluye cuotas de deuda históricas.</p></div>
+      <div class="bento p-5"><span class="label">Evo: cobros vs salidas (USD)</span><div class="h-64 mt-3"><canvas id="ch-evo"></canvas></div></div>
+    </div>
+  </div>
 
-    <script>
-        lucide.createIcons();
-        let GLOBAL_DATA = {};
-        let CURRENT_FILTER_MODE = 'month'; 
-        let PROCESSED_DATA = { empresa: [], personal: [] };
-        let USER_GOALS = JSON.parse(localStorage.getItem('evo_goals')) || { profit: 0, limit: 0, save: 0 };
-        let CREDIT_DATA_CACHE = {}; 
+  <!-- MOVIMIENTOS -->
+  <div class="space-y-4">
+    <div class="sec"><i data-lucide="list" class="w-4 h-4 text-slate-400"></i><h2>Movimientos</h2></div>
+    <div class="flex flex-wrap gap-2">
+      <select id="f-tipo" class="inp !w-auto text-xs" onchange="renderMovs()">
+        <option value="">Todos</option><option value="gasto">Gasto personal</option><option value="cobro">Cobro Evo</option>
+        <option value="gasto_evo">Gasto Evo</option><option value="p2p">P2P</option><option value="ahorro">Ahorro</option><option value="pago_tarjeta">Pago tarjeta</option>
+      </select>
+      <select id="f-mes" class="inp !w-auto text-xs font-mono" onchange="renderMovs()"></select>
+      <input id="f-q" class="inp !w-48 text-xs" placeholder="Buscar…" oninput="renderMovs()">
+    </div>
+    <div class="bento overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm">
+      <thead><tr class="text-left text-[10px] uppercase tracking-widest text-slate-500 border-b border-white/5">
+        <th class="p-3">Fecha</th><th class="p-3">Tipo</th><th class="p-3">Categoría · medio</th><th class="p-3">Detalle</th><th class="p-3 text-right">Monto</th><th class="p-3"></th></tr></thead>
+      <tbody id="movs"></tbody></table></div>
+      <div id="movs-foot" class="p-3 text-xs text-slate-500 font-mono border-t border-white/5"></div></div>
+  </div>
+</main>
 
-        function toggleFilterMode() { setFilterMode(CURRENT_FILTER_MODE === 'month' ? 'range' : 'month'); }
-        function setQuickRange(days) { const end = new Date(); const start = new Date(); if(days === 365) { start.setMonth(0, 1); } else { start.setDate(end.getDate() - days); } document.getElementById('date-start').value = start.toISOString().split('T')[0]; document.getElementById('date-end').value = end.toISOString().split('T')[0]; setFilterMode('range'); }
+<!-- FAB -->
+<button onclick="openAdd('gasto')" class="fixed bottom-6 right-6 z-40 w-16 h-16 rounded-2xl bg-primary text-white shadow-[0_10px_40px_-5px_rgba(59,130,246,.6)] flex items-center justify-center active:scale-95 transition">
+  <i data-lucide="plus" class="w-7 h-7"></i></button>
+</section>
 
-        async function init(forceReload = false) {
-            if(forceReload) { document.getElementById('loading').classList.remove('hidden'); document.getElementById('dashboard-content').classList.add('opacity-0'); }
-            const today = new Date();
-            if(!GLOBAL_DATA.config) { document.getElementById('filter-month').value = today.getMonth(); document.getElementById('filter-year').value = today.getFullYear(); const firstDay = new Date(today.getFullYear(), today.getMonth(), 1); document.getElementById('date-start').value = firstDay.toISOString().split('T')[0]; document.getElementById('date-end').value = today.toISOString().split('T')[0]; }
-            try {
-                const ts = forceReload ? `&t=${new Date().getTime()}` : '';
-                const [conf, emp, per, p2p] = await Promise.all([ fetchCSV(BASE_URL_CONFIG + ts), fetchCSV(BASE_URL_EMPRESA + ts), fetchCSV(BASE_URL_PERSONAL + ts), fetchCSV(BASE_URL_P2P + ts) ]);
-                GLOBAL_DATA = { config: conf, empresa: emp, personal: per, p2p: p2p };
-                document.getElementById('loading').classList.add('hidden');
-                const dash = document.getElementById('dashboard-content');
-                dash.classList.remove('hidden');
-                setTimeout(() => dash.classList.remove('opacity-0'), 100);
-                loadGoalsUI();
-                applyFilter();
-            } catch (e) { console.error(e); alert("Error crítico cargando datos."); }
-        }
+<!-- MODAL REGISTRO -->
+<div id="m-add" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center" onclick="if(event.target===this)closeModal('m-add')">
+  <div class="bento w-full md:max-w-lg max-h-[92vh] overflow-y-auto rounded-b-none md:rounded-2xl fade" style="background:#0d0d0f">
+    <div class="flex overflow-x-auto no-scrollbar border-b border-white/5 px-2" id="add-tabs"></div>
+    <form id="add-form" class="p-5 space-y-4" autocomplete="off"></form>
+  </div>
+</div>
 
-        function reloadData() { const icon = document.getElementById('refresh-icon'); icon.classList.add('animate-spin'); init(true).then(() => icon.classList.remove('animate-spin')); }
-        function applyFilter() { let startDate, endDate; if (CURRENT_FILTER_MODE === 'month') { const m = parseInt(document.getElementById('filter-month').value); const y = parseInt(document.getElementById('filter-year').value); startDate = new Date(y, m, 1); endDate = new Date(y, m + 1, 0, 23, 59, 59); } else { const sVal = document.getElementById('date-start').value; const eVal = document.getElementById('date-end').value; startDate = sVal ? new Date(sVal + 'T00:00:00') : new Date(); endDate = eVal ? new Date(eVal + 'T23:59:59') : new Date(); } processData(startDate, endDate); }
+<!-- MODAL AJUSTES -->
+<div id="m-set" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center" onclick="if(event.target===this)closeModal('m-set')">
+  <div class="bento w-full md:max-w-2xl max-h-[92vh] overflow-y-auto fade p-5 space-y-5" style="background:#0d0d0f">
+    <div class="flex justify-between items-center"><h3 class="font-bold text-white">Ajustes</h3><button onclick="closeModal('m-set')" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <div><span class="label">Parámetros</span><div id="set-config" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2"></div></div>
+    <div><span class="label">Presupuesto mensual por categoría (S/)</span><div id="set-budget" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2"></div></div>
+    <button onclick="saveSettings()" class="w-full py-3 rounded-lg bg-primary text-white font-bold text-sm">Guardar</button>
+    <p id="set-msg" class="text-xs text-slate-400"></p>
+  </div>
+</div>
 
-        function processData(startDate, endDate) {
-            const mes = String(startDate.getMonth()+1).padStart(2,'0');
-            const year = startDate.getFullYear();
-            const filterKey = `${mes}/${year}`;
-            
-            let tcManual = 3.75, nominaUSD = 400;
-            GLOBAL_DATA.config.forEach(row => {
-                if(!row[0]) return;
-                const rowDate = row[0].includes('/') ? row[0] : '';
-                if(rowDate === filterKey || rowDate === `${startDate.getMonth()+1}/${year}`) {
-                    if(row[1]) nominaUSD = parseFloat(row[1].replace(/,/g, ''));
-                    if(row[2]) tcManual = parseFloat(row[2].replace(/,/g, ''));
-                }
-            });
+<div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-3 rounded-xl text-sm font-medium shadow-xl max-w-[90vw]"></div>
 
-            let totalUSDT_Sold = 0, totalPEN_Bought = 0;
-            GLOBAL_DATA.p2p.forEach((row, i) => { if(i===0) return; const date = parseDate(row[0]); if(date >= startDate && date <= endDate) { totalUSDT_Sold += parseMonto(row[1]); totalPEN_Bought += parseMonto(row[2]); } });
-            let tcReal = (totalUSDT_Sold > 0) ? (totalPEN_Bought / totalUSDT_Sold) : tcManual;
-            document.getElementById('tc-display').innerText = `S/ ${tcReal.toFixed(3)}`;
-            
-            let bizIng = 0, bizGas = 0, bizNom = 0;
-            PROCESSED_DATA.empresa = [];
-            let cf=0, ct=1, cm=5, cmon=3; 
-            if(JSON.stringify(GLOBAL_DATA.empresa[0]).toLowerCase().includes("marca")) { cf=1; ct=2; cm=4; cmon=5; }
+<script>
+// ------------------------------------------------------------------ CONFIG
+const SUPABASE_URL = 'https://tjsyhcdgjerkclxnmdge.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ry8AxWroQ43E7S7UDhQutA_V3EkmDve'; // clave pública: los datos los protege RLS (solo el dueño)
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-            GLOBAL_DATA.empresa.forEach((row, i) => { if(i===0) return; const date = parseDate(row[cf]); if(date >= startDate && date <= endDate) { const tipo = (row[ct]||"").toUpperCase(); let monto = parseMonto(row[cm]); const moneda = (row[cmon]||"USD").toUpperCase(); if(moneda.includes("PEN") || moneda.includes("SOL") || moneda.includes("S/")) { monto = monto / tcReal; } if(tipo.includes("INGRESO")) bizIng += monto; if(tipo.includes("GASTO")) bizGas += monto; if(tipo.includes("NÓMINA") || tipo.includes("NOMINA")) bizNom += monto; PROCESSED_DATA.empresa.push({date, tipo, desc: row[ct+1]||"S/D", monto}); } });
+const MEDIOS = ['Yape', 'CMR', 'TC BBVA', 'BBVA débito'];
+const CAT_EVO = ['Herramientas / IA', 'Publicidad', 'Servicios casa (agua/luz/internet)', 'Formación', 'Equipo', 'Otros Evo'];
+const TIPO_LBL = { gasto:'Gasto', cobro:'Cobro Evo', gasto_evo:'Gasto Evo', p2p:'P2P', ahorro_deposito:'Ahorro +', ahorro_retiro:'Ahorro −', pago_tarjeta:'Pago tarjeta' };
+const TIPO_CLR = { gasto:'text-slate-300 bg-white/5', cobro:'text-success bg-success/10', gasto_evo:'text-danger bg-danger/10', p2p:'text-primary bg-primary/10', ahorro_deposito:'text-success bg-success/10', ahorro_retiro:'text-danger bg-danger/10', pago_tarjeta:'text-warning bg-warning/10' };
+const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const PALETTE = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899','#84cc16','#64748b','#f97316'];
 
-            let perGas = 0;
-            let cats = {};
-            let dailyTxns = {}; 
-            PROCESSED_DATA.personal = [];
-            let pf=0, pc=1, pd=2, pm=3, pmet=4;
-            if(JSON.stringify(GLOBAL_DATA.personal[0]).toLowerCase().includes("marca")) { pf=1; pc=2; pd=3; pm=4; pmet=5; }
+let S = { panel:null, movs:[], budget:[], config:[] };
+let charts = {};
 
-            GLOBAL_DATA.personal.forEach((row, i) => { if(i===0) return; const date = parseDate(row[pf]); if(date >= startDate && date <= endDate) { const cat = row[pc] || "Otros"; const monto = parseMonto(row[pm]); const metodo = (row[pmet]||"").toUpperCase(); perGas += monto; cats[cat] = (cats[cat] || 0) + monto; const dayKey = date.getDate(); if(!dailyTxns[dayKey]) dailyTxns[dayKey] = { amount: 0, items: [] }; dailyTxns[dayKey].amount += monto; dailyTxns[dayKey].items.push(`${row[pd]} (S/ ${monto.toFixed(2)})`); PROCESSED_DATA.personal.push({date, cat, desc: row[pd], monto, metodo}); } });
+// ------------------------------------------------------------------ UTILS
+const pad = n => String(n).padStart(2, '0');
+const isoLocal = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayISO = () => isoLocal(new Date());
+const num = v => Number(v || 0);
+const fmt = (n, cur = 'PEN') => (cur === 'USD' ? '$' : 'S/ ') + num(n).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt0 = (n, cur = 'PEN') => (cur === 'USD' ? '$' : 'S/ ') + Math.round(num(n)).toLocaleString('es-PE');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const dShort = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}/${m}`; };
+const dLong = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+const $ = id => document.getElementById(id);
+const pct = (a, b) => b > 0 ? Math.min(100, Math.max(0, a / b * 100)) : 0;
+const cfg = k => num(S.panel?.config?.[k]);
+function toast(msg, ok = true) {
+  const t = $('toast'); t.textContent = msg;
+  t.className = `fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-3 rounded-xl text-sm font-medium shadow-xl max-w-[90vw] ${ok ? 'bg-success text-black' : 'bg-danger text-white'}`;
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.add('hidden'), 3500);
+}
+function closeModal(id) { $(id).classList.add('hidden'); document.body.style.overflow = ''; }
+function openModalEl(id) { $(id).classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
 
-            const profit = bizIng - bizGas - bizNom; 
-            const nominaPEN = bizNom * tcReal;
-            const saldo = nominaPEN - perGas;
-            const usdtSold = totalUSDT_Sold; 
-            const retainedUSD = Math.max(0, profit - usdtSold);
-            const movedToPEN = Math.min(profit, usdtSold); 
+// ------------------------------------------------------------------ AUTH
+$('login-form').addEventListener('submit', async e => {
+  e.preventDefault(); $('login-msg').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('login-email').value.trim(), password: $('login-pass').value });
+  if (error) $('login-msg').textContent = 'No se pudo entrar: ' + error.message;
+});
+async function logout() { await sb.auth.signOut(); }
+sb.auth.onAuthStateChange((_ev, session) => showView(session));
+(async () => { const { data } = await sb.auth.getSession(); showView(data.session); })();
 
-            // UPDATE CARDS
-            updateCard('biz-profit', profit, '$');
-            const profitEl = document.getElementById('biz-profit');
-            profitEl.className = `text-5xl md:text-7xl font-mono font-bold tracking-tighter transition-colors duration-300 break-words ${profit >= 0 ? 'text-neon-green' : 'text-neon-red'}`;
+let started = false;
+async function showView(session) {
+  $('view-login').classList.toggle('hidden', !!session);
+  $('view-app').classList.toggle('hidden', !session);
+  lucide.createIcons();
+  if (session && !started) { started = true; await loadAll(); }
+  if (!session) started = false;
+}
 
-            updateCard('biz-ingresos', bizIng, '$');
-            updateCard('biz-gastos', bizGas, '$');
-            updateCard('per-gastos', perGas, 'S/ ');
-            updateCard('per-saldo', saldo, 'S/ ');
+// ------------------------------------------------------------------ DATA
+async function loadAll() {
+  $('refresh-icon').classList.add('animate-spin');
+  try {
+    const { data: owner } = await sb.rpc('is_owner');
+    $('not-owner').classList.toggle('hidden', owner === true);
+    if (owner !== true) return;
+    const [p, m, b, c] = await Promise.all([
+      sb.rpc('panel', { p_hoy: todayISO() }),
+      sb.from('movimientos').select('*').order('fecha', { ascending: false }).order('id', { ascending: false }).limit(5000),
+      sb.from('presupuesto').select('*').order('orden'),
+      sb.from('config').select('*').order('orden'),
+    ]);
+    for (const r of [p, m, b, c]) if (r.error) throw r.error;
+    S = { panel: p.data, movs: m.data, budget: b.data, config: c.data };
+    render();
+  } catch (err) { console.error(err); toast('Error cargando datos: ' + (err.message || err), false); }
+  finally { $('refresh-icon').classList.remove('animate-spin'); }
+}
 
-            // ACTUALIZACIÓN DE NOMINA REAL
-            document.getElementById('per-nomina-usd').innerText = '$' + nominaUSD.toLocaleString('en-US', {minimumFractionDigits: 2});
-            document.getElementById('per-nomina-pen').innerText = 'aprox S/ ' + (nominaUSD * tcReal).toLocaleString('en-US', {minimumFractionDigits: 2});
+// ------------------------------------------------------------------ RENDER
+function render() {
+  const P = S.panel;
+  $('tc-display').textContent = cfg('tc').toFixed(2);
+  renderRoutine(); renderSemana(P.semana); renderTarjetas(P.tarjetas); renderMes(P.mes); renderAhorro(P.ahorro, P.fugas); renderEvo(P.evo);
+  fillSelectors(); renderCharts(); renderMovs();
+  lucide.createIcons();
+}
 
-            updateCard('breakdown-usd', retainedUSD, '$');
-            updateCard('breakdown-pen', movedToPEN * tcReal, 'S/ '); 
-            const totalVis = retainedUSD + (movedToPEN > 0 ? movedToPEN : 0);
-            if(totalVis > 0) { document.getElementById('bar-usd').style.width = `${(retainedUSD/totalVis)*100}%`; document.getElementById('bar-pen').style.width = `${(movedToPEN/totalVis)*100}%`; }
+function semanaDisp() { const s = S.panel.semana; return num(s.presupuesto) - num(s.gastado); }
 
-            updateGoalBars(profit, perGas, saldo);
+function renderRoutine() {
+  const now = new Date(), dow = now.getDay(), day = now.getDate();
+  const t = S.panel.tarjetas, items = [];
+  const nomina = cfg('nomina_pen'), serv = cfg('servicios_pen');
+  if (day === 1) {
+    const porPagar = (t.detalle || []).map(c => `${c.medio} ${fmt0(c.por_pagar)}`).join(' · ');
+    items.push({ icon:'calendar-check', clr:'primary', title:'Hoy es día 1', body:
+      `1) Un solo P2P de ${fmt0(nomina + serv)} a BBVA (regístralo como nómina) · 2) Paga el total de tarjetas: ${porPagar} · ` +
+      `3) ${fmt0(cfg('ahorro_mes'))} a Interbank · 4) Aporte familia · 5) Actualiza el TC en ajustes.`,
+      btn:`<button onclick="openAdd('p2p',{motivo:'nomina',soles:${nomina + serv}})" class="pill on">Registrar nómina</button>` });
+  }
+  if (dow === 1) {
+    items.push({ icon:'send', clr:'success', title:'Lunes: recarga Yape', body:`Completa tu BCP hasta ${fmt0(cfg('yape_semanal'))}: transfiere desde BBVA solo la diferencia con lo que te quedó.` });
+  }
+  if (dow === 0) {
+    items.push({ icon:'scale', clr:'warning', title:'Domingo: cuadre (5 min)', body:'Escribe tu saldo BCP en "Cuadre" y revisa los topes de tarjetas.' });
+  }
+  const proxVence = nextDue(t);
+  const diasVence = Math.round((new Date(proxVence + 'T00:00:00') - new Date(todayISO() + 'T00:00:00')) / 864e5);
+  if (diasVence >= 0 && diasVence <= 4) {
+    items.push({ icon:'alarm-clock', clr:'danger', title:`Tarjetas vencen el ${dLong(proxVence)}`, body:'Paga el TOTAL facturado de CMR y TC BBVA, nunca el mínimo.' });
+  }
+  $('routine').innerHTML = items.map(i => `
+    <div class="bento p-4 flex gap-3 items-start border-l-2 border-${i.clr}/50 fade">
+      <i data-lucide="${i.icon}" class="w-5 h-5 text-${i.clr} shrink-0 mt-0.5"></i>
+      <div class="flex-1"><div class="text-sm font-bold text-white">${i.title}</div><div class="text-xs text-slate-400 mt-1">${i.body}</div>${i.btn ? `<div class="mt-2">${i.btn}</div>` : ''}</div>
+    </div>`).join('');
+}
 
-            CREDIT_DATA_CACHE = calculateSplitCardDebt(endDate);
-            updateCard('tc-next-amount', CREDIT_DATA_CACHE.nextPayment, 'S/ ');
-            document.getElementById('tc-next-date-label').innerText = `Paga el ${CREDIT_DATA_CACHE.nextPayDateStr}`;
-            updateCard('tc-current-amount', CREDIT_DATA_CACHE.currentConsumption, 'S/ ');
-            document.getElementById('tc-current-range-label').innerText = CREDIT_DATA_CACHE.currentRangeLabel;
-            updateCard('tc-mtd-amount', CREDIT_DATA_CACHE.mtdAmount, 'S/ ');
-            document.getElementById('tc-mtd-range-label').innerText = `1 ${CREDIT_DATA_CACHE.currentMonthShort} - Hoy`;
+function nextDue(t) {
+  // Vencimiento del estado que cierra al final del ciclo actual, o el del último cierre si aún no pasa
+  if (t.vence >= todayISO()) return t.vence;
+  const [y, m] = t.ciclo_hasta.split('-').map(Number);
+  return isoLocal(new Date(y, m, cfg('dia_pago') || 5)); // mes siguiente al cierre (m es 1-based → índice del mes siguiente)
+}
 
-            renderTable(PROCESSED_DATA.personal.slice().reverse().slice(0, 5), 'txn-list-personal', 'S/ ');
-            renderChart(cats);
-            renderLineChart(dailyTxns, startDate, endDate);
-        }
+function renderSemana(s) {
+  const disp = semanaDisp(), dias = num(s.dias_restantes);
+  $('sem-disp').textContent = fmt(disp);
+  $('sem-disp').className = 'text-6xl font-mono font-bold tracking-tighter mt-3 ' + (disp < 0 ? 'text-neg neg' : 'text-white');
+  $('sem-rango').textContent = `${dShort(s.desde)} → ${dShort(s.hasta)}`;
+  const p = pct(num(s.gastado), num(s.presupuesto));
+  $('sem-bar').style.width = p + '%';
+  $('sem-bar').className = p >= 100 ? 'bg-danger' : p >= 80 ? 'bg-warning' : 'bg-success';
+  $('sem-gastado').textContent = `Gastado ${fmt(s.gastado)} de ${fmt0(s.presupuesto)}`;
+  $('sem-dia').textContent = dias > 0 ? `${fmt(Math.max(0, disp) / dias)} / día · ${dias} día${dias > 1 ? 's' : ''}` : '';
+}
 
-        function updateGoalBars(profit, expense, savings) { if(USER_GOALS.profit > 0) { const p = Math.min((profit / USER_GOALS.profit) * 100, 100); document.getElementById('goal-profit-bar').style.width = `${p}%`; document.getElementById('goal-profit-bar').className = `h-full ${p >= 100 ? 'bg-success' : 'bg-primary'}`; } if(USER_GOALS.limit > 0) { const p = Math.min((expense / USER_GOALS.limit) * 100, 100); document.getElementById('bar-gastos').style.width = `${p}%`; document.getElementById('bar-gastos').className = `h-full transition-all duration-1000 ${p > 90 ? 'bg-danger shadow-glow-danger' : 'bg-warning'}`; document.getElementById('pct-gastos').innerText = `${p.toFixed(0)}% del límite`; } const health = document.getElementById('health-indicator'); if(USER_GOALS.save > 0) { if(savings >= USER_GOALS.save) { health.className = "px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-success/20 text-success border border-success/30"; health.innerText = "META ALCANZADA"; } else if (savings > 0) { health.className = "px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-warning/20 text-warning border border-warning/30"; health.innerText = "EN PROGRESO"; } else { health.className = "px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-danger/20 text-danger border border-danger/30"; health.innerText = "DÉFICIT"; } } }
-        function calculateSplitCardDebt(refDate) { let currentOpenStart, currentOpenEnd, prevClosedStart, prevClosedEnd; const day = refDate.getDate(); const month = refDate.getMonth(); const year = refDate.getFullYear(); if (day <= 10) { currentOpenStart = new Date(year, month - 1, 11); currentOpenEnd = new Date(year, month, 10); prevClosedStart = new Date(year, month - 2, 11); prevClosedEnd = new Date(year, month - 1, 10); } else { currentOpenStart = new Date(year, month, 11); currentOpenEnd = new Date(year, month + 1, 10); prevClosedStart = new Date(year, month - 1, 11); prevClosedEnd = new Date(year, month, 10); } const nextPayDate = new Date(prevClosedEnd.getFullYear(), prevClosedEnd.getMonth() + 1, 5); const today = new Date(); const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1); let nextPayment = 0, currentConsumption = 0, mtdAmount = 0; let payList = [], currList = []; let pf=0, pc=1, pd=2, pm=3, pmet=4; if(JSON.stringify(GLOBAL_DATA.personal[0]).toLowerCase().includes("marca")) { pf=1; pc=2; pd=3; pm=4; pmet=5; } GLOBAL_DATA.personal.forEach((row, i) => { if(i===0) return; const d = parseDate(row[pf]); const metodo = (row[pmet]||"").toUpperCase(); if (d && (metodo.includes("CRÉDITO") || metodo.includes("CREDITO"))) { d.setHours(12,0,0,0); const amount = parseMonto(row[pm]); const item = { d, desc: row[pd], cat: row[pc], amount }; if (d >= setTime(prevClosedStart,0) && d <= setTime(prevClosedEnd,23)) { nextPayment += amount; payList.push(item); } if (d >= setTime(currentOpenStart,0) && d <= setTime(currentOpenEnd,23)) { currentConsumption += amount; currList.push(item); } if (d >= setTime(startOfMonth, 0) && d <= setTime(today, 23)) { mtdAmount += amount; } } }); const fmtDate = (d) => d.toLocaleDateString('es-PE', {day:'2-digit', month:'short'}); return { nextPayment, currentConsumption, mtdAmount, payList, currList, nextPayDateStr: fmtDate(nextPayDate), currentRangeLabel: `${fmtDate(currentOpenStart)} - ${fmtDate(currentOpenEnd)}`, currentMonthShort: today.toLocaleDateString('es-PE', {month:'short'}) }; }
-        function openGoalsModal() { document.getElementById('input-goal-profit').value = USER_GOALS.profit||''; document.getElementById('input-goal-limit').value = USER_GOALS.limit||''; document.getElementById('input-goal-save').value = USER_GOALS.save||''; document.getElementById('goals-modal').classList.remove('hidden'); }
-        function saveGoals() { USER_GOALS.profit=parseFloat(document.getElementById('input-goal-profit').value)||0; USER_GOALS.limit=parseFloat(document.getElementById('input-goal-limit').value)||0; USER_GOALS.save=parseFloat(document.getElementById('input-goal-save').value)||0; localStorage.setItem('evo_goals', JSON.stringify(USER_GOALS)); closeModal('goals-modal'); loadGoalsUI(); applyFilter(); }
-        function loadGoalsUI() { updateCard('goal-profit-display', USER_GOALS.profit, '$'); updateCard('goal-limit-display', USER_GOALS.limit, 'S/ '); updateCard('goal-save-display', USER_GOALS.save, 'S/ '); }
-        function openCreditModal() { updateCard('modal-cc-pay', CREDIT_DATA_CACHE.nextPayment, 'S/ '); updateCard('modal-cc-curr', CREDIT_DATA_CACHE.currentConsumption, 'S/ '); const renderList = (list, elId) => { document.getElementById(elId).innerHTML = list.sort((a,b)=>b.d-a.d).map(t => `<div class="flex justify-between p-2 border-b border-white/5 text-[10px]"><div class="text-slate-400">${t.d.toLocaleDateString()} <span class="text-white ml-2">${t.desc}</span></div><div class="font-mono text-white">S/ ${t.amount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div></div>`).join(''); }; renderList(CREDIT_DATA_CACHE.payList, 'list-cc-pay'); renderList(CREDIT_DATA_CACHE.currList, 'list-cc-curr'); document.getElementById('credit-modal').classList.remove('hidden'); }
-        function openProfitModal() { const listPos = document.getElementById('profit-pos-list'); const listNeg = document.getElementById('profit-neg-list'); listPos.innerHTML = ''; listNeg.innerHTML = ''; let totalPos = 0, totalNeg = 0; const sorted = PROCESSED_DATA.empresa.sort((a,b) => b.date - a.date); sorted.forEach(t => { const isPos = t.tipo.includes("INGRESO"); const html = `<div class="flex justify-between items-center p-3 rounded bg-white/5 border border-white/5 hover:border-white/10 transition-colors"><div><div class="text-[10px] text-slate-500 font-mono">${t.date.toLocaleDateString()}</div><div class="text-xs font-bold text-slate-200">${t.desc}</div></div><div class="font-mono font-bold ${isPos ? 'text-success' : 'text-danger'} text-sm">${isPos ? '+' : '-'} $${t.monto.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div></div>`; if(isPos) { listPos.insertAdjacentHTML('beforeend', html); totalPos += t.monto; } else { listNeg.insertAdjacentHTML('beforeend', html); totalNeg += t.monto; } }); document.getElementById('profit-pos-total').innerText = '$' + totalPos.toFixed(2); document.getElementById('profit-neg-total').innerText = '-$' + totalNeg.toFixed(2); document.getElementById('profit-modal').classList.remove('hidden'); }
-        function openDetails(type) { const modal = document.getElementById('detail-modal'); const panel = document.getElementById('detail-panel'); const overlay = document.getElementById('detail-overlay'); const content = document.getElementById('modal-content'); const title = document.getElementById('modal-title'); let data = [], symbol = ""; if(type === 'PERSONAL_GASTOS') { title.innerHTML = `Gastos Personales`; data = PROCESSED_DATA.personal; symbol = "S/ "; } else if (type === 'EMPRESA_GASTOS') { title.innerHTML = `Gastos Empresa`; data = PROCESSED_DATA.empresa.filter(t => !t.tipo.includes("INGRESO")); symbol = "$ "; } data.sort((a,b) => b.date - a.date); content.innerHTML = data.map(t => `<div class="p-4 bg-white/5 rounded-lg border border-white/5 flex justify-between items-center group hover:bg-white/10 transition-colors"><div><div class="flex items-center gap-2 mb-1"><span class="text-[9px] text-slate-500 font-mono px-1.5 py-0.5 rounded bg-black/20">${t.date.toLocaleDateString()}</span><span class="text-[9px] text-primary uppercase font-bold tracking-wider">${t.cat || t.tipo}</span></div><div class="text-sm text-slate-200 font-medium">${t.desc || t.tipo}</div></div><div class="font-mono font-bold text-white">${symbol}${t.monto.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div></div>`).join(''); document.getElementById('modal-total').innerText = symbol + data.reduce((s, t) => s + t.monto, 0).toFixed(2); modal.classList.remove('hidden'); setTimeout(() => { panel.classList.remove('translate-x-full'); overlay.classList.remove('opacity-0'); }, 10); }
-        function closeModal(id) { if(id === 'detail-modal') { document.getElementById('detail-panel').classList.add('translate-x-full'); document.getElementById('detail-overlay').classList.add('opacity-0'); setTimeout(() => document.getElementById(id).classList.add('hidden'), 300); } else { document.getElementById(id).classList.add('hidden'); } }
-        function updateCard(id, val, prefix) { document.getElementById(id).innerText = prefix + val.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
-        function parseDate(str) { if(!str) return null; const p = str.trim().split('/'); if(p.length===3) return new Date(p[2], p[1]-1, p[0]); const d = new Date(str); return isNaN(d) ? null : d; }
-        function setTime(date, h) { const d = new Date(date); d.setHours(h, h===23?59:0, h===23?59:0, 0); return d; }
-        function parseMonto(val) { return parseFloat(String(val).replace(/[^0-9.-]/g, '')) || 0; }
-        function fetchCSV(url) { return new Promise(r => Papa.parse(url, {download:true, complete:res=>r(res.data)})); }
-        function setFilterMode(mode) { CURRENT_FILTER_MODE = mode; if(mode === 'month') { document.getElementById('controls-month').classList.remove('hidden'); document.getElementById('controls-range').classList.add('hidden'); } else { document.getElementById('controls-month').classList.add('hidden'); document.getElementById('controls-range').classList.remove('hidden'); } applyFilter(); }
-        
-        function renderTable(data, elId, symbol) { document.getElementById(elId).innerHTML = data.map(t => `<tr class="border-b border-white/5 hover:bg-white/5 transition-colors group"><td class="py-2 text-slate-500 w-16">${t.date.toLocaleDateString(undefined, {day:'2-digit', month:'2-digit'})}</td><td class="py-2 text-slate-300 group-hover:text-white truncate max-w-[100px]">${t.desc}</td><td class="py-2 text-right text-slate-400 font-bold group-hover:text-primary">${symbol} ${t.monto.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td></tr>`).join(''); }
-        
-        let chart, lineChart;
-        function renderChart(data) { const ctx = document.getElementById('chartPersonal').getContext('2d'); if(chart) chart.destroy(); chart = new Chart(ctx, { type: 'doughnut', data: { labels: Object.keys(data), datasets: [{ data: Object.values(data), backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#6366f1'], borderWidth: 0, hoverOffset: 10 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '85%', plugins: { legend: { position: 'right', labels: { color: '#94a3b8', font: {size:10, family: "'Inter', sans-serif"}, boxWidth: 6, usePointStyle: true, padding: 15 } } } } }); }
-        function renderLineChart(dailyTxns, start, end) { const ctx = document.getElementById('chartLine').getContext('2d'); if(lineChart) lineChart.destroy(); const labels = [], dataPoints = [], tooltips = []; for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) { if(d.getMonth() === start.getMonth() || CURRENT_FILTER_MODE === 'range') { const k = d.getDate(); labels.push(k); const info = dailyTxns[k] || { amount: 0, items: [] }; dataPoints.push(info.amount); tooltips.push(info.items); } } const gradient = ctx.createLinearGradient(0, 0, 0, 400); gradient.addColorStop(0, 'rgba(59, 130, 246, 0.2)'); gradient.addColorStop(1, 'rgba(59, 130, 246, 0)'); lineChart = new Chart(ctx, { type: 'line', data: { labels: labels, datasets: [{ label: 'Gasto Diario', data: dataPoints, borderColor: '#3b82f6', backgroundColor: gradient, borderWidth: 2, tension: 0.4, fill: true, pointRadius: 3, pointBackgroundColor: '#050505', pointBorderColor: '#3b82f6', pointHoverRadius: 6, pointHoverBackgroundColor: '#fff' }] }, options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.95)', titleColor: '#94a3b8', bodyColor: '#fff', bodyFont: { family: "'JetBrains Mono', monospace", size: 10 }, padding: 12, borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, callbacks: { label: function(context) { return 'Total: S/ ' + context.parsed.y.toLocaleString('en-US', {minimumFractionDigits: 2}); }, afterBody: function(context) { const items = tooltips[context[0].dataIndex]; return items.length > 0 ? '\n' + items.join('\n') : '\nSin movimientos'; } } } }, scales: { x: { grid: { display: false }, ticks: { color: '#475569', font: {size: 10} } }, y: { grid: { color: '#1e293b', drawBorder: false }, ticks: { color: '#475569', font: {size: 10}, callback: function(value) { return 'S/ ' + value.toFixed(2); } }, beginAtZero: true } } } }); }
+function renderTarjetas(t) {
+  $('ciclo-rango').textContent = `${dShort(t.ciclo_desde)} → ${dShort(t.ciclo_hasta)}`;
+  const due = nextDue(t);
+  $('cards').innerHTML = (t.detalle || []).map(c => {
+    const usado = num(c.usado_ciclo), tope = num(c.tope), linea = num(c.linea), deuda = num(c.deuda_total);
+    const pTope = pct(usado, tope), libre = tope - usado;
+    const clr = pTope >= 100 ? 'bg-danger' : pTope >= 80 ? 'bg-warning' : 'bg-primary';
+    return `<div class="card-gradient p-6 fade">
+      <div class="flex justify-between items-start relative z-10">
+        <div class="chip"></div>
+        <div class="text-right"><div class="text-sm font-bold text-white tracking-wide">${esc(c.medio === 'CMR' ? 'CMR PLATINUM' : 'BBVA')}</div><div class="text-[10px] text-slate-500 font-mono">Línea ${fmt0(linea)}</div></div>
+      </div>
+      <div class="mt-6 relative z-10">
+        <span class="label">Usado en el ciclo</span>
+        <div class="flex items-end justify-between"><div class="text-3xl font-mono font-bold text-white">${fmt(usado)}</div>
+          <div class="text-xs font-mono ${libre < 0 ? 'neg' : 'text-slate-400'}">${libre < 0 ? 'Pasaste el tope por ' + fmt(-libre) : 'Quedan ' + fmt(libre) + ' del tope'}</div></div>
+        <div class="mt-3 bar"><div class="${clr}" style="width:${pTope}%"></div></div>
+        <div class="mt-3 grid grid-cols-3 gap-2 text-[11px] font-mono text-slate-400">
+          <div><div class="label !text-[9px]">Tope</div>${fmt0(tope)}</div>
+          <div><div class="label !text-[9px]">Deuda total</div><span class="${deuda / linea > .3 ? 'text-warning' : ''}">${fmt0(deuda)} (${Math.round(deuda / linea * 100)}%)</span></div>
+          <div><div class="label !text-[9px]">Por pagar</div><span class="${num(c.por_pagar) > 0 ? 'text-warning' : ''}">${fmt0(c.por_pagar)}</span> · ${dShort(due)}</div>
+        </div>
+      </div></div>`;
+  }).join('');
+}
 
-        init();
-    </script>
+function renderMes(m) {
+  const tot = num(m.total_gastado), pres = num(m.total_presupuesto);
+  $('mes-total').innerHTML = `${fmt0(tot)} <span class="text-slate-500 text-lg">/ ${fmt0(pres)}</span>`;
+  $('mes-total').className = 'text-3xl font-mono font-bold mt-1 ' + (tot > pres ? 'neg' : 'text-white');
+  $('mes-nomina').textContent = 'Nómina recibida: ' + fmt0(m.nomina_recibida);
+  $('mes-cats').innerHTML = (m.categorias || []).filter(c => num(c.presupuesto) > 0 || num(c.gastado) > 0).map(c => {
+    const g = num(c.gastado), p = num(c.presupuesto), over = g > p;
+    const w = p > 0 ? pct(g, p) : 100;
+    return `<div>
+      <div class="flex justify-between text-xs"><span class="text-slate-300">${esc(c.categoria)} <span class="text-slate-600">· ${esc(c.medio || '')}</span></span>
+        <span class="font-mono ${over ? 'neg' : 'text-slate-400'}">${fmt0(g)} / ${fmt0(p)}</span></div>
+      <div class="bar mt-1"><div class="${over ? 'bg-danger' : w >= 80 ? 'bg-warning' : 'bg-success'}" style="width:${w}%"></div></div></div>`;
+  }).join('');
+}
+
+function renderAhorro(a, f) {
+  $('ahorro-acum').textContent = fmt(a.acumulado);
+  const dep = num(a.depositado_mes), meta = num(a.meta_mes);
+  $('ahorro-bar').style.width = pct(dep, meta) + '%';
+  $('ahorro-mes').textContent = `Este mes ${fmt0(dep)} de ${fmt0(meta)}`;
+  const r = num(a.retiros_anio);
+  $('ahorro-retiros').innerHTML = r ? `<span class="neg">${r} retiro(s) de ahorro este año</span>` : '<span class="text-slate-500">0 retiros este año</span>';
+  const n = num(f.p2p_extra_mes_n);
+  $('fugas-mes').innerHTML = n ? `<span class="neg">${n} · ${fmt0(f.p2p_extra_mes_pen)}</span>` : '<span class="pos">0</span>';
+  $('fugas-anio').textContent = 'En el año: ' + fmt0(f.p2p_extra_anio_pen);
+}
+
+function renderEvo(e) {
+  const res = num(e.cobros_mes_usd) - num(e.gastos_mes_usd) - num(e.p2p_mes_usd);
+  $('evo-cobros-mes').textContent = fmt0(e.cobros_mes_usd, 'USD');
+  $('evo-gastos-mes').textContent = fmt0(e.gastos_mes_usd, 'USD');
+  $('evo-p2p-mes').textContent = fmt0(e.p2p_mes_usd, 'USD');
+  $('evo-res-mes').textContent = fmt0(res, 'USD');
+  $('evo-res-mes').className = 'text-2xl font-mono font-bold mt-1 ' + (res < 0 ? 'neg' : 'pos');
+  const pen = num(e.cobros_anio_pen), tope = num(e.tope_sunat), p = pct(pen, tope);
+  $('sunat-pen').innerHTML = `${fmt0(pen)} <span class="text-slate-500 text-lg">/ ${fmt0(tope)}</span>`;
+  $('sunat-usd').innerHTML = `${fmt0(e.cobros_anio_usd, 'USD')} cobrados<br>${Math.round(pen / tope * 100)}% del tope`;
+  $('sunat-bar').style.width = p + '%';
+  $('sunat-bar').className = pen > tope ? 'bg-danger' : p >= 85 ? 'bg-warning' : 'bg-primary';
+  const margen = tope - pen;
+  $('sunat-msg').innerHTML = pen > tope
+    ? '<span class="neg">Superaste el tope: desde ese mes corresponden pagos a cuenta del 8%. Habla con tu contador.</span>'
+    : `<span class="text-slate-400">Margen ${fmt0(margen)} ≈ ${fmt0(margen / (cfg('tc') || 3.38), 'USD')} antes de perder la suspensión.</span>`;
+  $('reserva').textContent = fmt(e.reserva_anio_usd, 'USD');
+  $('colchon').textContent = fmt0(cfg('colchon_usd'), 'USD');
+  const sr = num(e.cobros_sin_rhe);
+  $('sin-rhe').innerHTML = sr ? `<span class="text-warning">${sr} pendiente(s)</span> <button class="text-[10px] underline text-slate-400" onclick="$('f-tipo').value='cobro';renderMovs();document.getElementById('movs').scrollIntoView({behavior:'smooth'})">ver</button>` : '<span class="pos">0</span>';
+}
+
+// ------------------------------------------------------------------ CHARTS
+function fillSelectors() {
+  const years = [...new Set(S.movs.map(m => m.fecha.slice(0, 4)))].sort().reverse();
+  const cur = String(new Date().getFullYear());
+  if (!years.includes(cur)) years.unshift(cur);
+  const ys = $('anio-sel'), prevY = ys.value || cur;
+  ys.innerHTML = years.map(y => `<option ${y === prevY ? 'selected' : ''}>${y}</option>`).join('');
+  const months = [...new Set(S.movs.map(m => m.fecha.slice(0, 7)))].sort().reverse();
+  const fm = $('f-mes'), prevM = fm.dataset.init ? fm.value : todayISO().slice(0, 7);
+  fm.innerHTML = '<option value="">Todos los meses</option>' + months.map(m => `<option value="${m}" ${m === prevM ? 'selected' : ''}>${m}</option>`).join('');
+  fm.dataset.init = '1';
+}
+
+function renderCharts() {
+  const y = $('anio-sel').value || String(new Date().getFullYear());
+  const rows = S.movs.filter(m => m.fecha.startsWith(y));
+  const cats = [...new Set(rows.filter(m => m.tipo === 'gasto' && m.categoria !== 'Deuda (histórico)').map(m => m.categoria))];
+  const per = cats.map((c, i) => ({ label: c, backgroundColor: PALETTE[i % PALETTE.length], borderRadius: 3,
+    data: MESES.map((_, mi) => rows.filter(m => m.tipo === 'gasto' && m.categoria === c && +m.fecha.slice(5, 7) === mi + 1).reduce((a, m) => a + num(m.monto_pen), 0)) }));
+  const base = { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 10, font: { size: 10 } } } },
+    scales: { x: { stacked: true, ticks: { color: '#64748b' }, grid: { display: false } }, y: { stacked: true, ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,.05)' } } } };
+  charts.p?.destroy(); charts.e?.destroy();
+  charts.p = new Chart($('ch-personal'), { type: 'bar', data: { labels: MESES, datasets: per }, options: base });
+  const sumBy = (fn) => MESES.map((_, mi) => rows.filter(m => +m.fecha.slice(5, 7) === mi + 1 && fn(m)).reduce((a, m) => a + num(m.monto_usd), 0));
+  charts.e = new Chart($('ch-evo'), { type: 'bar', data: { labels: MESES, datasets: [
+    { label: 'Cobros', data: sumBy(m => m.tipo === 'cobro'), backgroundColor: '#10b981', borderRadius: 3 },
+    { label: 'Gastos Evo (USD)', data: sumBy(m => m.tipo === 'gasto_evo' && m.moneda === 'USD'), backgroundColor: '#ef4444', borderRadius: 3 },
+    { label: 'Retiros P2P', data: sumBy(m => m.tipo === 'p2p' && m.p2p_motivo !== 'historico'), backgroundColor: '#3b82f6', borderRadius: 3 },
+  ] }, options: { ...base, scales: { x: { ticks: { color: '#64748b' }, grid: { display: false } }, y: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,.05)' } } } } });
+}
+
+// ------------------------------------------------------------------ MOVIMIENTOS
+function renderMovs() {
+  const t = $('f-tipo').value, mes = $('f-mes').value, q = $('f-q').value.trim().toLowerCase();
+  let rows = S.movs.filter(m =>
+    (!t || (t === 'ahorro' ? m.tipo.startsWith('ahorro') : m.tipo === t)) &&
+    (!mes || m.fecha.startsWith(mes)) &&
+    (!q || `${m.detalle || ''} ${m.categoria || ''} ${m.medio || ''}`.toLowerCase().includes(q)));
+  const shown = rows.slice(0, 300);
+  $('movs').innerHTML = shown.map(m => {
+    const usd = m.tipo === 'cobro' || (m.tipo === 'gasto_evo' && m.moneda === 'USD');
+    const amount = m.tipo === 'p2p' ? `${fmt(m.monto)} <span class="text-slate-500 text-[10px]">${num(m.usdt)} USDT</span>` : fmt(m.monto, usd ? 'USD' : 'PEN');
+    const meta = [m.categoria, m.medio, m.p2p_motivo].filter(Boolean).join(' · ');
+    const rhe = m.tipo === 'cobro' ? `<button onclick="toggleRhe(${m.id},'${m.rhe}')" class="ml-1 text-[10px] px-1.5 py-0.5 rounded ${m.rhe === 'emitido' ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning'}">RHE ${m.rhe === 'emitido' ? '✓' : 'pendiente'}</button>` : '';
+    return `<tr class="border-b border-white/5 hover:bg-white/[.02]">
+      <td class="p-3 font-mono text-xs text-slate-400 whitespace-nowrap">${dLong(m.fecha)}</td>
+      <td class="p-3"><span class="text-[10px] font-bold px-2 py-0.5 rounded ${TIPO_CLR[m.tipo]}">${TIPO_LBL[m.tipo]}</span>${rhe}</td>
+      <td class="p-3 text-xs text-slate-400">${esc(meta)}</td>
+      <td class="p-3 text-xs text-slate-300">${esc(m.detalle)}${m.origen !== 'dash' ? ' <span class="text-slate-600">(hist.)</span>' : ''}</td>
+      <td class="p-3 text-right font-mono text-sm whitespace-nowrap">${amount}</td>
+      <td class="p-3 text-right"><button onclick="delMov(${m.id})" class="text-slate-600 hover:text-danger" title="Borrar"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`;
+  }).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-500 text-sm">Sin movimientos</td></tr>';
+  const totPen = rows.filter(m => m.tipo === 'gasto').reduce((a, m) => a + num(m.monto_pen), 0);
+  $('movs-foot').textContent = `${rows.length} movimiento(s)${rows.length > 300 ? ' · mostrando 300' : ''} · gasto personal en la vista: ${fmt(totPen)}`;
+  lucide.createIcons();
+}
+
+async function delMov(id) {
+  const m = S.movs.find(x => x.id === id);
+  if (!confirm(`¿Borrar este movimiento?\n${TIPO_LBL[m.tipo]} · ${m.detalle || m.categoria || ''} · ${m.monto}`)) return;
+  const { error } = await sb.from('movimientos').delete().eq('id', id);
+  if (error) return toast(error.message, false);
+  toast('Borrado'); loadAll();
+}
+async function toggleRhe(id, cur) {
+  const { error } = await sb.from('movimientos').update({ rhe: cur === 'emitido' ? 'pendiente' : 'emitido' }).eq('id', id);
+  if (error) return toast(error.message, false);
+  loadAll();
+}
+
+// ------------------------------------------------------------------ REGISTRO
+const TABS = [['gasto', 'Gasto'], ['cobro', 'Cobro Evo'], ['gasto_evo', 'Gasto Evo'], ['p2p', 'P2P'], ['mov', 'Ahorro / Tarjeta']];
+let addState = {};
+
+function openAdd(tipo = 'gasto', pre = {}) {
+  addState = { tipo, ...pre };
+  $('add-tabs').innerHTML = TABS.map(([k, l]) => `<div class="tab ${k === tipo ? 'on' : ''}" onclick="openAdd('${k}')">${l}</div>`).join('') +
+    `<div class="flex-1"></div><button type="button" onclick="closeModal('m-add')" class="px-3 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>`;
+  $('add-form').innerHTML = formFor(tipo, pre);
+  openModalEl('m-add'); lucide.createIcons();
+  setTimeout(() => $('a-monto')?.focus(), 50);
+  if (tipo === 'p2p') p2pTc();
+}
+
+const pills = (name, opts, sel) => `<div class="flex flex-wrap gap-2" data-pills="${name}">` +
+  opts.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<span class="pill ${v === sel ? 'on' : ''}" data-v="${esc(v)}" onclick="pick(this)">${esc(l)}</span>`; }).join('') + '</div>';
+function pick(el) {
+  const g = el.parentElement; g.querySelectorAll('.pill').forEach(p => p.classList.remove('on')); el.classList.add('on');
+  if (g.dataset.pills === 'categoria') {
+    const b = S.budget.find(x => x.categoria === el.dataset.v);
+    const med = (b?.medio_sugerido || '').split('/')[0].trim();
+    if (MEDIOS.includes(med)) { const mg = document.querySelector('[data-pills="medio"]'); mg?.querySelectorAll('.pill').forEach(p => p.classList.toggle('on', p.dataset.v === med)); }
+  }
+}
+const pv = name => document.querySelector(`[data-pills="${name}"] .pill.on`)?.dataset.v || null;
+const montoInp = (label, val = '') => `<div><span class="label">${label}</span><input id="a-monto" type="number" inputmode="decimal" step="0.01" min="0.01" class="inp big-inp mt-1" placeholder="0.00" value="${val}" required></div>`;
+const fechaDet = (ph = 'Detalle (opcional)') => `<div class="grid grid-cols-5 gap-2"><input id="a-det" class="inp col-span-3" placeholder="${ph}"><input id="a-fecha" type="date" class="inp col-span-2 font-mono text-xs" value="${todayISO()}"></div>`;
+const submitBtn = (l = 'Guardar') => `<button class="w-full py-3.5 rounded-xl bg-primary text-white font-bold">${l}</button>`;
+
+function formFor(tipo, pre) {
+  if (tipo === 'gasto') {
+    const cats = S.budget.filter(b => b.activo).map(b => b.categoria);
+    return montoInp('Monto (S/)') +
+      `<div><span class="label">Categoría</span><div class="mt-2">${pills('categoria', cats, null)}</div></div>` +
+      `<div><span class="label">Medio</span><div class="mt-2">${pills('medio', MEDIOS, 'Yape')}</div></div>` + fechaDet() + submitBtn();
+  }
+  if (tipo === 'cobro') return montoInp('Monto cobrado (USD)') + `<input id="a-det" class="inp" placeholder="Cliente" required>` +
+    `<div><span class="label">Recibo por honorarios</span><div class="mt-2">${pills('rhe', [['emitido', 'Emitido'], ['pendiente', 'Pendiente']], 'pendiente')}</div></div>` +
+    `<input id="a-fecha" type="date" class="inp font-mono text-xs" value="${todayISO()}">` +
+    `<p class="text-[11px] text-slate-500">Al cobrar: emite el recibo y separa el ${Math.round(cfg('reserva_pct') * 100)}% para la reserva tributaria.</p>` + submitBtn();
+  if (tipo === 'gasto_evo') return montoInp('Monto') +
+    `<div><span class="label">Moneda</span><div class="mt-2">${pills('moneda', ['USD', 'PEN'], 'USD')}</div></div>` +
+    `<div><span class="label">Categoría</span><div class="mt-2">${pills('categoria', CAT_EVO, null)}</div></div>` + fechaDet('Descripción') + submitBtn();
+  if (tipo === 'p2p') return `<div class="grid grid-cols-2 gap-3">
+      <div><span class="label">USDT vendidos</span><input id="a-usdt" type="number" inputmode="decimal" step="0.01" min="0.01" class="inp font-mono text-xl mt-1" required oninput="p2pTc()"></div>
+      <div><span class="label">Soles recibidos</span><input id="a-monto" type="number" inputmode="decimal" step="0.01" min="0.01" class="inp font-mono text-xl mt-1" value="${pre.soles || ''}" required oninput="p2pTc()"></div></div>
+      <div class="text-xs font-mono text-slate-400" id="a-tc">TC implícito: —</div>
+      <div><span class="label">Motivo</span><div class="mt-2">${pills('motivo', [['nomina', 'Nómina + servicios (día 1)'], ['extraordinario', 'Extraordinario']], pre.motivo || 'extraordinario')}</div></div>
+      <p class="text-[11px] text-slate-500">Cualquier cambio fuera del día 1 es extraordinario y cuenta como fuga.</p>` + fechaDet() + submitBtn();
+  if (tipo === 'mov') return `<div><span class="label">Movimiento</span><div class="mt-2">${pills('mov', [['ahorro_deposito', 'Depósito a ahorro'], ['ahorro_retiro', 'Retiro de ahorro'], ['pago_CMR', 'Pago CMR'], ['pago_TC BBVA', 'Pago TC BBVA']], 'ahorro_deposito')}</div></div>` +
+    montoInp('Monto (S/)') + `<input id="a-fecha" type="date" class="inp font-mono text-xs" value="${todayISO()}">` + submitBtn();
+  return '';
+}
+function p2pTc() { const u = num($('a-usdt')?.value), s = num($('a-monto')?.value); if ($('a-tc')) $('a-tc').textContent = 'TC implícito: ' + (u > 0 && s > 0 ? (s / u).toFixed(3) : '—'); }
+
+$('add-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const tipo = addState.tipo, monto = num($('a-monto')?.value), fecha = $('a-fecha')?.value || todayISO(), detalle = $('a-det')?.value?.trim() || null;
+  let row = { fecha, monto, detalle };
+  if (!(monto > 0)) return toast('Monto inválido', false);
+  if (tipo === 'gasto') {
+    const categoria = pv('categoria'), medio = pv('medio');
+    if (!categoria) return toast('Elige una categoría', false);
+    row = { ...row, tipo: 'gasto', moneda: 'PEN', categoria, medio };
+  } else if (tipo === 'cobro') {
+    if (!detalle) return toast('Escribe el cliente', false);
+    row = { ...row, tipo: 'cobro', moneda: 'USD', rhe: pv('rhe') };
+  } else if (tipo === 'gasto_evo') {
+    const categoria = pv('categoria'); if (!categoria) return toast('Elige una categoría', false);
+    row = { ...row, tipo: 'gasto_evo', moneda: pv('moneda'), categoria };
+  } else if (tipo === 'p2p') {
+    const usdt = num($('a-usdt').value); if (!(usdt > 0)) return toast('USDT inválido', false);
+    row = { ...row, tipo: 'p2p', moneda: 'PEN', usdt, p2p_motivo: pv('motivo') };
+  } else if (tipo === 'mov') {
+    const v = pv('mov');
+    row = v.startsWith('pago_') ? { fecha, monto, tipo: 'pago_tarjeta', moneda: 'PEN', medio: v.slice(5) } : { fecha, monto, tipo: v, moneda: 'PEN' };
+  }
+  const btn = e.submitter; if (btn) btn.disabled = true;
+  const { error } = await sb.from('movimientos').insert(row);
+  if (btn) btn.disabled = false;
+  if (error) return toast('No se guardó: ' + error.message, false);
+  closeModal('m-add');
+  await loadAll();
+  if (row.tipo === 'gasto' && row.medio === 'Yape') toast(`Guardado. Te quedan ${fmt(semanaDisp())} esta semana`, semanaDisp() >= 0);
+  else if (row.tipo === 'gasto' && (row.medio === 'CMR' || row.medio === 'TC BBVA')) {
+    const c = S.panel.tarjetas.detalle.find(x => x.medio === row.medio);
+    toast(`Guardado. ${row.medio}: quedan ${fmt(num(c.tope) - num(c.usado_ciclo))} del tope del ciclo`, num(c.tope) >= num(c.usado_ciclo));
+  } else if (row.tipo === 'p2p' && row.p2p_motivo === 'extraordinario') toast('Guardado como fuga (P2P extraordinario)', false);
+  else toast('Guardado');
+});
+
+// ------------------------------------------------------------------ CUADRE
+async function doCuadre() {
+  const saldo = $('cuadre-saldo').value;
+  if (saldo === '') return;
+  const diff = Math.round((semanaDisp() - num(saldo)) * 100) / 100;
+  if (Math.abs(diff) < 0.5) { $('cuadre-msg').innerHTML = '<span class="pos">Cuadrado. Todo registrado.</span>'; return; }
+  if (diff < 0) { $('cuadre-msg').innerHTML = `<span class="text-warning">Tienes ${fmt(-diff)} más de lo esperado: ¿un gasto registrado dos veces o un ingreso a BCP sin registrar?</span>`; return; }
+  if (!confirm(`Faltan ${fmt(diff)} sin registrar. ¿Registrarlos como "Sin registrar (cuadre)" en Yape?`)) return;
+  const { error } = await sb.from('movimientos').insert({ tipo: 'gasto', moneda: 'PEN', monto: diff, categoria: 'Sin registrar (cuadre)', medio: 'Yape', detalle: 'Cuadre semanal', fecha: todayISO() });
+  if (error) return toast(error.message, false);
+  $('cuadre-saldo').value = ''; $('cuadre-msg').textContent = `Registrado ${fmt(diff)} como cuadre.`;
+  loadAll();
+}
+
+// ------------------------------------------------------------------ AJUSTES
+function openSettings() {
+  $('set-config').innerHTML = S.config.map(c => `<label class="block"><span class="text-[11px] text-slate-400">${esc(c.etiqueta)}</span>
+    <input data-k="${esc(c.clave)}" type="number" step="any" class="inp font-mono mt-1" value="${c.valor}">
+    ${c.nota ? `<span class="text-[10px] text-slate-600">${esc(c.nota)}</span>` : ''}</label>`).join('');
+  $('set-budget').innerHTML = S.budget.filter(b => b.activo).map(b => `<label class="block"><span class="text-[11px] text-slate-400">${esc(b.categoria)}</span>
+    <input data-cat="${esc(b.categoria)}" type="number" step="any" min="0" class="inp font-mono mt-1" value="${b.monto_pen}"></label>`).join('');
+  $('set-msg').textContent = '';
+  openModalEl('m-set'); lucide.createIcons();
+}
+async function saveSettings() {
+  const cfgRows = [...document.querySelectorAll('#set-config [data-k]')]
+    .map(i => ({ ...S.config.find(c => c.clave === i.dataset.k), valor: num(i.value) }));
+  const budRows = [...document.querySelectorAll('#set-budget [data-cat]')]
+    .map(i => ({ ...S.budget.find(b => b.categoria === i.dataset.cat), monto_pen: num(i.value) }));
+  const [a, b] = await Promise.all([sb.from('config').upsert(cfgRows), sb.from('presupuesto').upsert(budRows)]);
+  if (a.error || b.error) { $('set-msg').textContent = 'Error: ' + (a.error || b.error).message; return; }
+  closeModal('m-set'); toast('Ajustes guardados'); loadAll();
+}
+</script>
 </body>
 </html>
