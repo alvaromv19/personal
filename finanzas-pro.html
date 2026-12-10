@@ -70,7 +70,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter:invert(.6); }
     <div class="flex items-center gap-3">
       <div class="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center"><i data-lucide="layout-grid" class="w-4 h-4 text-primary"></i></div>
       <div><h1 class="text-sm font-bold text-white leading-tight">FINANCIAL <span class="text-slate-500">ALVARO</span></h1>
-        <span class="text-[9px] text-success font-mono bg-success/10 px-1 rounded">V10.2 · SUPABASE</span></div>
+        <span class="text-[9px] text-success font-mono bg-success/10 px-1 rounded">V10.3 · SUPABASE</span></div>
     </div>
     <div class="flex items-center gap-1">
       <div class="px-3 flex flex-col items-end"><span class="text-[8px] text-slate-500 font-bold uppercase">TC P2P</span><span class="text-xs font-mono font-bold text-success" id="tc-display">—</span></div>
@@ -430,6 +430,7 @@ function renderTarjetas(t) {
           <div><div class="label !text-[9px]">Por pagar</div><span class="${num(c.por_pagar) > 0 ? 'text-warning' : ''}">${fmt0(c.por_pagar)}</span> · ${dShort(due)}</div>
         </div>
         ${cardAppLine(c.medio, linea, deuda)}
+        ${memLine(c.medio, usado)}
       </div></div>`;
   }).join('');
 }
@@ -442,6 +443,22 @@ function cardAppLine(medio, linea, deudaRegistros) {
     : diff > 0 ? `<span class="text-warning">${fmt(diff)} más que tus registros: hay consumos sin registrar o un saldo inicial pendiente</span>`
     : `<span class="text-warning">${fmt(-diff)} menos que tus registros: falta registrar un pago</span>`;
   return `<div class="mt-3 text-[11px] text-slate-400">Según la app al ${dShort(acc.fecha_saldo)}: disponible ${fmt0(acc.saldo)}, usado ${fmt0(usadoApp)} · ${msg}</div>`;
+}
+
+const ymd = n => { const s = String(Math.round(num(n))); return s.length === 8 ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : null; };
+function memLine(medio, usadoCiclo) {
+  if (medio === 'CMR') {
+    const min = cfg('min_mes_cmr'); if (!min) return '';
+    const falta = min - usadoCiclo;
+    return `<div class="mt-1 text-[11px] text-slate-400">Membresía S/ 190: mínimo ${fmt0(min)} en el ciclo · ${falta > 0 ? `<span class="text-warning">faltan ${fmt0(falta)}</span>` : '<span class="pos">cumplido</span>'}</div>`;
+  }
+  const meta = cfg('meta_anual_bbva'), d1 = ymd(cfg('bbva_anual_desde')), d2 = ymd(cfg('bbva_anual_hasta'));
+  if (!meta || !d1 || !d2) return '';
+  const acum = cfg('bbva_anual_previo') + S.movs.filter(m => m.tipo === 'gasto' && m.medio === 'TC BBVA' && m.fecha >= d1 && m.fecha <= d2).reduce((a, m) => a + num(m.monto_pen), 0);
+  const falta = Math.max(0, meta - acum);
+  const [y2, m2] = d2.split('-').map(Number), now = new Date();
+  const meses = Math.max(1, (y2 - now.getFullYear()) * 12 + (m2 - (now.getMonth() + 1)) + 1);
+  return `<div class="mt-1 text-[11px] text-slate-400">Membresía S/ 75: ${fmt0(acum)} de ${fmt0(meta)} al ${dShort(d2)} · ${falta > 0 ? `<span class="text-warning">faltan ${fmt0(falta)} ≈ ${fmt0(falta / meses)}/mes</span>` : '<span class="pos">cumplido</span>'}</div>`;
 }
 
 const daysAgo = iso => Math.round((new Date(todayISO() + 'T00:00:00') - new Date(iso + 'T00:00:00')) / 864e5);
