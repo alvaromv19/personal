@@ -208,7 +208,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter:invert(.6); }
           <option value="gasto_evo">Gasto Evo</option><option value="p2p">P2P</option><option value="ahorro">Ahorro</option><option value="pago_tarjeta">Pago tarjeta</option>
         </select>
         <select id="f-medio" class="inp !w-auto text-xs" onchange="renderMovs()">
-          <option value="">Todos los medios</option><option>Yape</option><option>CMR</option><option>TC BBVA</option><option>BBVA débito</option>
+          <option value="">Todos los medios</option><option>Yape</option><option>CMR</option><option>TC BBVA</option><option>BBVA débito</option><option>Interbank</option><option>Otro</option>
         </select>
         <select id="f-cat" class="inp !w-auto text-xs" onchange="renderMovs()"></select>
         <input id="f-q" class="inp !w-44 text-xs" placeholder="Buscar…" oninput="renderMovs()">
@@ -267,7 +267,7 @@ const SUPABASE_URL = 'https://tjsyhcdgjerkclxnmdge.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ry8AxWroQ43E7S7UDhQutA_V3EkmDve'; // clave pública: los datos los protege RLS (solo el dueño)
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const MEDIOS = ['Yape', 'CMR', 'TC BBVA', 'BBVA débito'];
+const MEDIOS = ['Yape', 'CMR', 'TC BBVA', 'BBVA débito', 'Interbank', 'Otro']; // Interbank/Otro: fuera del plan, pero se registran igual
 const CAT_EVO = ['Herramientas / IA', 'Publicidad', 'Servicios casa (agua/luz/internet)', 'Formación', 'Equipo', 'Otros Evo'];
 const TIPO_LBL = { gasto:'Gasto', cobro:'Cobro Evo', gasto_evo:'Gasto Evo', p2p:'P2P', ahorro_deposito:'Ahorro +', ahorro_retiro:'Ahorro −', pago_tarjeta:'Pago tarjeta' };
 const TIPO_CLR = { gasto:'text-slate-300 bg-white/5', cobro:'text-success bg-success/10', gasto_evo:'text-danger bg-danger/10', p2p:'text-primary bg-primary/10', ahorro_deposito:'text-success bg-success/10', ahorro_retiro:'text-danger bg-danger/10', pago_tarjeta:'text-warning bg-warning/10' };
