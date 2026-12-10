@@ -70,7 +70,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter:invert(.6); }
     <div class="flex items-center gap-3">
       <div class="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center"><i data-lucide="layout-grid" class="w-4 h-4 text-primary"></i></div>
       <div><h1 class="text-sm font-bold text-white leading-tight">FINANCIAL <span class="text-slate-500">ALVARO</span></h1>
-        <span class="text-[9px] text-success font-mono bg-success/10 px-1 rounded">V10 · SUPABASE</span></div>
+        <span class="text-[9px] text-success font-mono bg-success/10 px-1 rounded">V10.2 · SUPABASE</span></div>
     </div>
     <div class="flex items-center gap-1">
       <div class="px-3 flex flex-col items-end"><span class="text-[8px] text-slate-500 font-bold uppercase">TC P2P</span><span class="text-xs font-mono font-bold text-success" id="tc-display">—</span></div>
@@ -208,7 +208,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter:invert(.6); }
           <option value="gasto_evo">Gasto Evo</option><option value="p2p">P2P</option><option value="ahorro">Ahorro</option><option value="pago_tarjeta">Pago tarjeta</option>
         </select>
         <select id="f-medio" class="inp !w-auto text-xs" onchange="renderMovs()">
-          <option value="">Todos los medios</option><option>Yape</option><option>CMR</option><option>TC BBVA</option><option>BBVA débito</option>
+          <option value="">Todos los medios</option><option>Yape</option><option>CMR</option><option>TC BBVA</option><option>BBVA débito</option><option>Interbank</option><option>Otro</option>
         </select>
         <select id="f-cat" class="inp !w-auto text-xs" onchange="renderMovs()"></select>
         <input id="f-q" class="inp !w-44 text-xs" placeholder="Buscar…" oninput="renderMovs()">
@@ -267,7 +267,7 @@ const SUPABASE_URL = 'https://tjsyhcdgjerkclxnmdge.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ry8AxWroQ43E7S7UDhQutA_V3EkmDve'; // clave pública: los datos los protege RLS (solo el dueño)
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const MEDIOS = ['Yape', 'CMR', 'TC BBVA', 'BBVA débito'];
+const MEDIOS = ['Yape', 'CMR', 'TC BBVA', 'BBVA débito', 'Interbank', 'Otro']; // Interbank/Otro: fuera del plan, pero se registran igual
 const CAT_EVO = ['Herramientas / IA', 'Publicidad', 'Servicios casa (agua/luz/internet)', 'Formación', 'Equipo', 'Otros Evo'];
 const TIPO_LBL = { gasto:'Gasto', cobro:'Cobro Evo', gasto_evo:'Gasto Evo', p2p:'P2P', ahorro_deposito:'Ahorro +', ahorro_retiro:'Ahorro −', pago_tarjeta:'Pago tarjeta' };
 const TIPO_CLR = { gasto:'text-slate-300 bg-white/5', cobro:'text-success bg-success/10', gasto_evo:'text-danger bg-danger/10', p2p:'text-primary bg-primary/10', ahorro_deposito:'text-success bg-success/10', ahorro_retiro:'text-danger bg-danger/10', pago_tarjeta:'text-warning bg-warning/10' };
@@ -305,7 +305,8 @@ $('login-form').addEventListener('submit', async e => {
   if (error) $('login-msg').textContent = 'No se pudo entrar: ' + error.message;
 });
 async function logout() { await sb.auth.signOut(); }
-sb.auth.onAuthStateChange((_ev, session) => showView(session));
+// No llamar a Supabase dentro del callback de auth (bloquea el cliente): se difiere con setTimeout
+sb.auth.onAuthStateChange((_ev, session) => { setTimeout(() => showView(session), 0); });
 (async () => { const { data } = await sb.auth.getSession(); showView(data.session); })();
 
 let started = false;
@@ -317,20 +318,29 @@ async function showView(session) {
   if (!session) started = false;
 }
 
+document.addEventListener('visibilitychange', () => { if (!document.hidden && started) loadAll(); });
+
 // ------------------------------------------------------------------ DATA
+let loading = null;
 async function loadAll() {
+  if (loading) return loading;
+  loading = _loadAll().finally(() => { loading = null; });
+  return loading;
+}
+const withTimeout = (p, ms = 15000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('Supabase no respondió en 15 s')), ms))]);
+async function _loadAll() {
   $('refresh-icon').classList.add('animate-spin');
   try {
-    const { data: owner } = await sb.rpc('is_owner');
+    const { data: owner } = await withTimeout(sb.rpc('is_owner'));
     $('not-owner').classList.toggle('hidden', owner === true);
     if (owner !== true) return;
-    const [p, m, b, c, k] = await Promise.all([
+    const [p, m, b, c, k] = await withTimeout(Promise.all([
       sb.rpc('panel', { p_hoy: todayISO() }),
       sb.from('movimientos').select('*').order('fecha', { ascending: false }).order('id', { ascending: false }).limit(5000),
       sb.from('presupuesto').select('*').order('orden'),
       sb.from('config').select('*').order('orden'),
       sb.from('v_saldos_actuales').select('*').order('orden'),
-    ]);
+    ]));
     for (const r of [p, m, b, c, k]) if (r.error) throw r.error;
     S = { panel: p.data, movs: m.data, budget: b.data, config: c.data, cuentas: k.data };
     render();
