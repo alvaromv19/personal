@@ -117,6 +117,18 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter:invert(.6); }
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="cards"></div>
   </div>
 
+  <!-- CUENTAS -->
+  <div class="space-y-4">
+    <div class="sec"><i data-lucide="landmark" class="w-4 h-4 text-success"></i><h2>Cuentas y saldos</h2>
+      <button onclick="openSaldos()" class="text-[10px] font-bold px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-slate-300">ACTUALIZAR SALDOS</button></div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bento p-5"><span class="label">Evo Launch (USD)</span><div class="text-3xl font-mono font-bold text-primary mt-1" id="tot-evo">—</div><div class="text-[11px] text-slate-500 font-mono mt-1" id="tot-evo-sub"></div></div>
+      <div class="bento p-5"><span class="label">Personal líquido (S/)</span><div class="text-3xl font-mono font-bold text-success mt-1" id="tot-per">—</div><div class="text-[11px] text-slate-500 font-mono mt-1" id="tot-per-sub"></div></div>
+      <div class="bento p-5"><span class="label">Patrimonio neto (S/)</span><div class="text-3xl font-mono font-bold text-white mt-1" id="tot-net">—</div><div class="text-[11px] text-slate-500 font-mono mt-1" id="tot-net-sub"></div></div>
+    </div>
+    <div class="bento overflow-hidden"><div id="cuentas-list" class="divide-y divide-white/5"></div></div>
+  </div>
+
   <!-- MES -->
   <div class="space-y-4">
     <div class="sec"><i data-lucide="pie-chart" class="w-4 h-4 text-warning"></i><h2>Mes · presupuesto</h2></div>
@@ -184,15 +196,26 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter:invert(.6); }
 
   <!-- MOVIMIENTOS -->
   <div class="space-y-4">
-    <div class="sec"><i data-lucide="list" class="w-4 h-4 text-slate-400"></i><h2>Movimientos</h2></div>
-    <div class="flex flex-wrap gap-2">
-      <select id="f-tipo" class="inp !w-auto text-xs" onchange="renderMovs()">
-        <option value="">Todos</option><option value="gasto">Gasto personal</option><option value="cobro">Cobro Evo</option>
-        <option value="gasto_evo">Gasto Evo</option><option value="p2p">P2P</option><option value="ahorro">Ahorro</option><option value="pago_tarjeta">Pago tarjeta</option>
-      </select>
-      <select id="f-mes" class="inp !w-auto text-xs font-mono" onchange="renderMovs()"></select>
-      <input id="f-q" class="inp !w-48 text-xs" placeholder="Buscar…" oninput="renderMovs()">
+    <div class="sec"><i data-lucide="list" class="w-4 h-4 text-slate-400"></i><h2>Movimientos por periodo</h2></div>
+    <div class="bento p-4 space-y-3">
+      <div class="flex flex-wrap gap-2" id="f-presets"></div>
+      <div class="flex flex-wrap gap-2 items-center">
+        <input id="f-desde" type="date" class="inp !w-auto font-mono text-xs" onchange="setPreset('custom')">
+        <span class="text-slate-600">→</span>
+        <input id="f-hasta" type="date" class="inp !w-auto font-mono text-xs" onchange="setPreset('custom')">
+        <select id="f-tipo" class="inp !w-auto text-xs" onchange="renderMovs()">
+          <option value="">Todos los tipos</option><option value="gasto">Gasto personal</option><option value="cobro">Cobro Evo</option>
+          <option value="gasto_evo">Gasto Evo</option><option value="p2p">P2P</option><option value="ahorro">Ahorro</option><option value="pago_tarjeta">Pago tarjeta</option>
+        </select>
+        <select id="f-medio" class="inp !w-auto text-xs" onchange="renderMovs()">
+          <option value="">Todos los medios</option><option>Yape</option><option>CMR</option><option>TC BBVA</option><option>BBVA débito</option>
+        </select>
+        <select id="f-cat" class="inp !w-auto text-xs" onchange="renderMovs()"></select>
+        <input id="f-q" class="inp !w-44 text-xs" placeholder="Buscar…" oninput="renderMovs()">
+      </div>
     </div>
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3" id="periodo-kpis"></div>
+    <div class="bento p-5"><span class="label">Gasto personal del periodo por categoría</span><div id="periodo-cats" class="space-y-2 mt-3"></div></div>
     <div class="bento overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm">
       <thead><tr class="text-left text-[10px] uppercase tracking-widest text-slate-500 border-b border-white/5">
         <th class="p-3">Fecha</th><th class="p-3">Tipo</th><th class="p-3">Categoría · medio</th><th class="p-3">Detalle</th><th class="p-3 text-right">Monto</th><th class="p-3"></th></tr></thead>
@@ -222,6 +245,17 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter:invert(.6); }
     <div><span class="label">Presupuesto mensual por categoría (S/)</span><div id="set-budget" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2"></div></div>
     <button onclick="saveSettings()" class="w-full py-3 rounded-lg bg-primary text-white font-bold text-sm">Guardar</button>
     <p id="set-msg" class="text-xs text-slate-400"></p>
+  </div>
+</div>
+
+<!-- MODAL SALDOS -->
+<div id="m-sal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center" onclick="if(event.target===this)closeModal('m-sal')">
+  <div class="bento w-full md:max-w-2xl max-h-[92vh] overflow-y-auto fade p-5 space-y-4" style="background:#0d0d0f">
+    <div class="flex justify-between items-center"><h3 class="font-bold text-white">Actualizar saldos</h3><button onclick="closeModal('m-sal')" class="text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <p class="text-xs text-slate-400">Escribe lo que ves hoy en cada app. En tarjetas de crédito escribe el <b>disponible</b>. Deja vacío lo que no cambió.</p>
+    <div class="flex items-center gap-2"><span class="label">Fecha</span><input id="sal-fecha" type="date" class="inp !w-auto font-mono text-xs"></div>
+    <div id="sal-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    <button onclick="saveSaldos()" class="w-full py-3 rounded-lg bg-primary text-white font-bold text-sm">Guardar saldos</button>
   </div>
 </div>
 
@@ -290,14 +324,15 @@ async function loadAll() {
     const { data: owner } = await sb.rpc('is_owner');
     $('not-owner').classList.toggle('hidden', owner === true);
     if (owner !== true) return;
-    const [p, m, b, c] = await Promise.all([
+    const [p, m, b, c, k] = await Promise.all([
       sb.rpc('panel', { p_hoy: todayISO() }),
       sb.from('movimientos').select('*').order('fecha', { ascending: false }).order('id', { ascending: false }).limit(5000),
       sb.from('presupuesto').select('*').order('orden'),
       sb.from('config').select('*').order('orden'),
+      sb.from('v_saldos_actuales').select('*').order('orden'),
     ]);
-    for (const r of [p, m, b, c]) if (r.error) throw r.error;
-    S = { panel: p.data, movs: m.data, budget: b.data, config: c.data };
+    for (const r of [p, m, b, c, k]) if (r.error) throw r.error;
+    S = { panel: p.data, movs: m.data, budget: b.data, config: c.data, cuentas: k.data };
     render();
   } catch (err) { console.error(err); toast('Error cargando datos: ' + (err.message || err), false); }
   finally { $('refresh-icon').classList.remove('animate-spin'); }
@@ -307,7 +342,7 @@ async function loadAll() {
 function render() {
   const P = S.panel;
   $('tc-display').textContent = cfg('tc').toFixed(2);
-  renderRoutine(); renderSemana(P.semana); renderTarjetas(P.tarjetas); renderMes(P.mes); renderAhorro(P.ahorro, P.fugas); renderEvo(P.evo);
+  renderRoutine(); renderSemana(P.semana); renderTarjetas(P.tarjetas); renderCuentas(); renderMes(P.mes); renderAhorro(P.ahorro, P.fugas); renderEvo(P.evo);
   fillSelectors(); renderCharts(); renderMovs();
   lucide.createIcons();
 }
@@ -384,8 +419,74 @@ function renderTarjetas(t) {
           <div><div class="label !text-[9px]">Deuda total</div><span class="${deuda / linea > .3 ? 'text-warning' : ''}">${fmt0(deuda)} (${Math.round(deuda / linea * 100)}%)</span></div>
           <div><div class="label !text-[9px]">Por pagar</div><span class="${num(c.por_pagar) > 0 ? 'text-warning' : ''}">${fmt0(c.por_pagar)}</span> · ${dShort(due)}</div>
         </div>
+        ${cardAppLine(c.medio, linea, deuda)}
       </div></div>`;
   }).join('');
+}
+
+function cardAppLine(medio, linea, deudaRegistros) {
+  const acc = (S.cuentas || []).find(a => a.id === (medio === 'CMR' ? 'cmr' : 'tc_bbva'));
+  if (!acc || acc.saldo == null) return `<div class="mt-3 text-[11px] text-slate-500">Sin saldo de la app. Cárgalo en "Actualizar saldos".</div>`;
+  const usadoApp = linea - num(acc.saldo), diff = Math.round((usadoApp - deudaRegistros) * 100) / 100;
+  const msg = Math.abs(diff) < 1 ? '<span class="pos">cuadra con tus registros</span>'
+    : diff > 0 ? `<span class="text-warning">${fmt(diff)} más que tus registros: hay consumos sin registrar o un saldo inicial pendiente</span>`
+    : `<span class="text-warning">${fmt(-diff)} menos que tus registros: falta registrar un pago</span>`;
+  return `<div class="mt-3 text-[11px] text-slate-400">Según la app al ${dShort(acc.fecha_saldo)}: disponible ${fmt0(acc.saldo)}, usado ${fmt0(usadoApp)} · ${msg}</div>`;
+}
+
+const daysAgo = iso => Math.round((new Date(todayISO() + 'T00:00:00') - new Date(iso + 'T00:00:00')) / 864e5);
+
+function renderCuentas() {
+  const tc = cfg('tc') || 3.38, C = S.cuentas || [];
+  const lineaDe = a => a.id === 'cmr' ? cfg('linea_cmr') : a.id === 'tc_bbva' ? cfg('linea_bbva') : num(a.linea);
+  const val = a => num(a.saldo);
+  const evo = C.filter(a => a.grupo === 'evo'), per = C.filter(a => a.grupo === 'personal' && a.tipo !== 'credito');
+  const cred = C.filter(a => a.tipo === 'credito'), cerrar = C.filter(a => a.grupo === 'cerrar');
+  const totEvo = evo.reduce((s, a) => s + val(a), 0);
+  const totPer = per.reduce((s, a) => s + val(a), 0);
+  const deuda = cred.filter(a => a.saldo != null).reduce((s, a) => s + (lineaDe(a) - val(a)), 0);
+  const otrosUsd = cerrar.reduce((s, a) => s + (a.moneda === 'USD' ? val(a) * tc : val(a)), 0);
+  const sinDato = C.filter(a => a.activo && a.saldo == null).length;
+  $('tot-evo').textContent = fmt(totEvo, 'USD');
+  $('tot-evo-sub').textContent = `colchón objetivo ${fmt0(cfg('colchon_usd'), 'USD')} · ${totEvo >= cfg('colchon_usd') ? 'cubierto' : 'falta ' + fmt0(cfg('colchon_usd') - totEvo, 'USD')}`;
+  $('tot-per').textContent = fmt(totPer);
+  $('tot-per-sub').textContent = `deuda tarjetas ${fmt0(deuda)}`;
+  const net = totEvo * tc + totPer - deuda + otrosUsd;
+  $('tot-net').textContent = fmt0(net);
+  $('tot-net-sub').textContent = `USD a ${tc.toFixed(2)}${sinDato ? ` · ${sinDato} cuenta(s) sin saldo` : ''}`;
+  const row = a => {
+    const credit = a.tipo === 'credito', l = lineaDe(a);
+    const v = a.saldo == null ? '<span class="text-slate-600">sin dato</span>'
+      : credit ? `${fmt0(a.saldo)} disp. <span class="text-slate-500">· usado ${fmt0(l - val(a))}</span>`
+      : fmt(a.saldo, a.moneda);
+    const old = a.fecha_saldo && daysAgo(a.fecha_saldo) > 7;
+    const warn = a.grupo === 'cerrar' && val(a) > 0 ? ' <span class="text-warning">· vaciar</span>'
+      : a.id === 'binance_spot' && val(a) > 5 && new Date().getDate() !== 1 ? ' <span class="text-warning">· debería estar en ≈ 0</span>' : '';
+    return `<div class="flex items-center justify-between px-4 py-3 gap-3">
+      <div class="min-w-0"><div class="text-sm text-slate-200">${esc(a.nombre)} <span class="text-[10px] text-slate-600">${a.moneda}</span>${warn}</div>
+        <div class="text-[11px] text-slate-500 truncate">${esc(a.funcion || '')}</div></div>
+      <div class="text-right shrink-0"><div class="font-mono text-sm">${v}</div>
+        <div class="text-[10px] ${old ? 'text-warning' : 'text-slate-600'} font-mono">${a.fecha_saldo ? dLong(a.fecha_saldo) : ''}</div></div></div>`;
+  };
+  const group = (t, arr) => arr.length ? `<div class="px-4 pt-3 pb-1 label">${t}</div>` + arr.map(row).join('') : '';
+  $('cuentas-list').innerHTML = group('Evo Launch', evo) + group('Personal', per) + group('Tarjetas de crédito', cred) + group('Por cerrar', cerrar);
+}
+
+function openSaldos() {
+  $('sal-fecha').value = todayISO();
+  $('sal-list').innerHTML = (S.cuentas || []).map(a => `<label class="block">
+    <span class="text-[11px] text-slate-400">${esc(a.nombre)} · ${a.tipo === 'credito' ? 'disponible S/' : a.moneda}</span>
+    <input data-acc="${esc(a.id)}" type="number" inputmode="decimal" step="0.01" class="inp font-mono mt-1" placeholder="${a.saldo == null ? 'sin dato' : 'actual ' + a.saldo}"></label>`).join('');
+  openModalEl('m-sal'); lucide.createIcons();
+}
+async function saveSaldos() {
+  const fecha = $('sal-fecha').value || todayISO();
+  const rows = [...document.querySelectorAll('#sal-list [data-acc]')].filter(i => i.value !== '')
+    .map(i => ({ cuenta_id: i.dataset.acc, saldo: num(i.value), fecha }));
+  if (!rows.length) return closeModal('m-sal');
+  const { error } = await sb.from('saldos').insert(rows);
+  if (error) return toast('No se guardó: ' + error.message, false);
+  closeModal('m-sal'); toast(`${rows.length} saldo(s) guardado(s)`); loadAll();
 }
 
 function renderMes(m) {
@@ -434,7 +535,7 @@ function renderEvo(e) {
   $('reserva').textContent = fmt(e.reserva_anio_usd, 'USD');
   $('colchon').textContent = fmt0(cfg('colchon_usd'), 'USD');
   const sr = num(e.cobros_sin_rhe);
-  $('sin-rhe').innerHTML = sr ? `<span class="text-warning">${sr} pendiente(s)</span> <button class="text-[10px] underline text-slate-400" onclick="$('f-tipo').value='cobro';renderMovs();document.getElementById('movs').scrollIntoView({behavior:'smooth'})">ver</button>` : '<span class="pos">0</span>';
+  $('sin-rhe').innerHTML = sr ? `<span class="text-warning">${sr} pendiente(s)</span> <button class="text-[10px] underline text-slate-400" onclick="$('f-tipo').value='cobro';setPreset('todo');document.getElementById('movs').scrollIntoView({behavior:'smooth'})">ver</button>` : '<span class="pos">0</span>';
 }
 
 // ------------------------------------------------------------------ CHARTS
@@ -444,10 +545,32 @@ function fillSelectors() {
   if (!years.includes(cur)) years.unshift(cur);
   const ys = $('anio-sel'), prevY = ys.value || cur;
   ys.innerHTML = years.map(y => `<option ${y === prevY ? 'selected' : ''}>${y}</option>`).join('');
-  const months = [...new Set(S.movs.map(m => m.fecha.slice(0, 7)))].sort().reverse();
-  const fm = $('f-mes'), prevM = fm.dataset.init ? fm.value : todayISO().slice(0, 7);
-  fm.innerHTML = '<option value="">Todos los meses</option>' + months.map(m => `<option value="${m}" ${m === prevM ? 'selected' : ''}>${m}</option>`).join('');
-  fm.dataset.init = '1';
+  const cats = [...new Set(S.movs.map(m => m.categoria).filter(Boolean))].sort();
+  const fc = $('f-cat'), prevC = fc.value;
+  fc.innerHTML = '<option value="">Todas las categorías</option>' + cats.map(c => `<option ${c === prevC ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  if (!$('f-desde').value) setPreset('mes', false);
+}
+
+// ------------------------------------------------------------------ PERIODO
+const PRESETS = [['semana', 'Esta semana'], ['mes', 'Este mes'], ['mes_ant', 'Mes pasado'], ['d30', '30 días'], ['ciclo', 'Ciclo tarjeta'], ['anio', 'Este año'], ['todo', 'Todo']];
+let preset = 'mes';
+function rangeOf(p) {
+  const t = new Date(); t.setHours(0, 0, 0, 0); const y = t.getFullYear(), mo = t.getMonth();
+  if (p === 'semana') { const d = new Date(t); d.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return [isoLocal(d), todayISO()]; }
+  if (p === 'mes') return [isoLocal(new Date(y, mo, 1)), isoLocal(new Date(y, mo + 1, 0))];
+  if (p === 'mes_ant') return [isoLocal(new Date(y, mo - 1, 1)), isoLocal(new Date(y, mo, 0))];
+  if (p === 'd30') { const d = new Date(t); d.setDate(t.getDate() - 29); return [isoLocal(d), todayISO()]; }
+  if (p === 'ciclo') return [S.panel.tarjetas.ciclo_desde, S.panel.tarjetas.ciclo_hasta];
+  if (p === 'anio') return [`${y}-01-01`, `${y}-12-31`];
+  const all = S.movs.map(m => m.fecha).sort();
+  return [all[0] || todayISO(), all[all.length - 1] > todayISO() ? all[all.length - 1] : todayISO()];
+}
+function setPreset(p, rerender = true) {
+  preset = p;
+  if (p !== 'custom') { const [a, b] = rangeOf(p); $('f-desde').value = a; $('f-hasta').value = b; }
+  $('f-presets').innerHTML = PRESETS.map(([k, l]) => `<span class="pill ${k === preset ? 'on' : ''}" onclick="setPreset('${k}')">${l}</span>`).join('') +
+    (preset === 'custom' ? '<span class="pill on">Personalizado</span>' : '');
+  if (rerender) renderMovs();
 }
 
 function renderCharts() {
@@ -469,11 +592,34 @@ function renderCharts() {
 }
 
 // ------------------------------------------------------------------ MOVIMIENTOS
+function renderPeriodo(inRange) {
+  const sum = (f, k = 'monto_pen') => inRange.filter(f).reduce((a, m) => a + num(m[k]), 0);
+  const gasto = sum(m => m.tipo === 'gasto');
+  const cobros = sum(m => m.tipo === 'cobro', 'monto_usd');
+  const gEvo = sum(m => m.tipo === 'gasto_evo' && m.moneda === 'USD', 'monto_usd');
+  const p2pN = sum(m => m.tipo === 'p2p' && m.p2p_motivo === 'nomina');
+  const p2pX = sum(m => m.tipo === 'p2p' && m.p2p_motivo !== 'nomina');
+  const ahorro = sum(m => m.tipo === 'ahorro_deposito') - sum(m => m.tipo === 'ahorro_retiro');
+  const k = (l, v, c = 'text-white') => `<div class="bento p-4"><span class="label">${l}</span><div class="text-xl font-mono font-bold mt-1 ${c}">${v}</div></div>`;
+  $('periodo-kpis').innerHTML = k('Gasto personal', fmt0(gasto)) + k('Cobros Evo', fmt0(cobros, 'USD'), 'text-success') +
+    k('Gastos Evo (USD)', fmt0(gEvo, 'USD'), 'text-danger') + k('P2P nómina / extra', `${fmt0(p2pN)} / <span class="${p2pX ? 'neg' : ''}">${fmt0(p2pX)}</span>`) +
+    k('Ahorro neto', fmt0(ahorro), ahorro < 0 ? 'neg' : 'text-success');
+  const byCat = {};
+  inRange.filter(m => m.tipo === 'gasto').forEach(m => byCat[m.categoria] = (byCat[m.categoria] || 0) + num(m.monto_pen));
+  const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1]), max = sorted[0]?.[1] || 1;
+  $('periodo-cats').innerHTML = sorted.map(([c, v]) => `<div><div class="flex justify-between text-xs"><span class="text-slate-300">${esc(c)}</span>
+    <span class="font-mono text-slate-400">${fmt0(v)} · ${gasto ? Math.round(v / gasto * 100) : 0}%</span></div>
+    <div class="bar mt-1"><div class="bg-primary" style="width:${v / max * 100}%"></div></div></div>`).join('') || '<p class="text-xs text-slate-500">Sin gastos en el periodo.</p>';
+}
+
 function renderMovs() {
-  const t = $('f-tipo').value, mes = $('f-mes').value, q = $('f-q').value.trim().toLowerCase();
-  let rows = S.movs.filter(m =>
+  const t = $('f-tipo').value, medio = $('f-medio').value, cat = $('f-cat').value, q = $('f-q').value.trim().toLowerCase();
+  const d1 = $('f-desde').value || '0000-01-01', d2 = $('f-hasta').value || '9999-12-31';
+  const inRange = S.movs.filter(m => m.fecha >= d1 && m.fecha <= d2);
+  renderPeriodo(inRange);
+  let rows = inRange.filter(m =>
     (!t || (t === 'ahorro' ? m.tipo.startsWith('ahorro') : m.tipo === t)) &&
-    (!mes || m.fecha.startsWith(mes)) &&
+    (!medio || m.medio === medio) && (!cat || m.categoria === cat) &&
     (!q || `${m.detalle || ''} ${m.categoria || ''} ${m.medio || ''}`.toLowerCase().includes(q)));
   const shown = rows.slice(0, 300);
   $('movs').innerHTML = shown.map(m => {
@@ -533,19 +679,21 @@ function pick(el) {
 }
 const pv = name => document.querySelector(`[data-pills="${name}"] .pill.on`)?.dataset.v || null;
 const montoInp = (label, val = '') => `<div><span class="label">${label}</span><input id="a-monto" type="number" inputmode="decimal" step="0.01" min="0.01" class="inp big-inp mt-1" placeholder="0.00" value="${val}" required></div>`;
-const fechaDet = (ph = 'Detalle (opcional)') => `<div class="grid grid-cols-5 gap-2"><input id="a-det" class="inp col-span-3" placeholder="${ph}"><input id="a-fecha" type="date" class="inp col-span-2 font-mono text-xs" value="${todayISO()}"></div>`;
-const submitBtn = (l = 'Guardar') => `<button class="w-full py-3.5 rounded-xl bg-primary text-white font-bold">${l}</button>`;
+const fechaDet = (ph = 'Detalle (opcional)') => `<div class="grid grid-cols-5 gap-2"><input id="a-det" class="inp col-span-3" placeholder="${ph}"><input id="a-fecha" type="date" class="inp col-span-2 font-mono text-xs" value="${addState.fecha || todayISO()}"></div>`;
+const fechaInp = () => `<input id="a-fecha" type="date" class="inp font-mono text-xs" value="${addState.fecha || todayISO()}">`;
+const submitBtn = (l = 'Guardar') => `<label class="flex items-center gap-2 text-xs text-slate-400"><input id="a-keep" type="checkbox" ${addState.keep ? 'checked' : ''} class="accent-blue-500"> Seguir registrando (mantiene fecha y medio)</label>` +
+  `<button class="w-full py-3.5 rounded-xl bg-primary text-white font-bold">${l}</button>`;
 
 function formFor(tipo, pre) {
   if (tipo === 'gasto') {
     const cats = S.budget.filter(b => b.activo).map(b => b.categoria);
     return montoInp('Monto (S/)') +
       `<div><span class="label">Categoría</span><div class="mt-2">${pills('categoria', cats, null)}</div></div>` +
-      `<div><span class="label">Medio</span><div class="mt-2">${pills('medio', MEDIOS, 'Yape')}</div></div>` + fechaDet() + submitBtn();
+      `<div><span class="label">Medio</span><div class="mt-2">${pills('medio', MEDIOS, addState.medio || 'Yape')}</div></div>` + fechaDet() + submitBtn();
   }
   if (tipo === 'cobro') return montoInp('Monto cobrado (USD)') + `<input id="a-det" class="inp" placeholder="Cliente" required>` +
     `<div><span class="label">Recibo por honorarios</span><div class="mt-2">${pills('rhe', [['emitido', 'Emitido'], ['pendiente', 'Pendiente']], 'pendiente')}</div></div>` +
-    `<input id="a-fecha" type="date" class="inp font-mono text-xs" value="${todayISO()}">` +
+    fechaInp() +
     `<p class="text-[11px] text-slate-500">Al cobrar: emite el recibo y separa el ${Math.round(cfg('reserva_pct') * 100)}% para la reserva tributaria.</p>` + submitBtn();
   if (tipo === 'gasto_evo') return montoInp('Monto') +
     `<div><span class="label">Moneda</span><div class="mt-2">${pills('moneda', ['USD', 'PEN'], 'USD')}</div></div>` +
@@ -557,7 +705,7 @@ function formFor(tipo, pre) {
       <div><span class="label">Motivo</span><div class="mt-2">${pills('motivo', [['nomina', 'Nómina + servicios (día 1)'], ['extraordinario', 'Extraordinario']], pre.motivo || 'extraordinario')}</div></div>
       <p class="text-[11px] text-slate-500">Cualquier cambio fuera del día 1 es extraordinario y cuenta como fuga.</p>` + fechaDet() + submitBtn();
   if (tipo === 'mov') return `<div><span class="label">Movimiento</span><div class="mt-2">${pills('mov', [['ahorro_deposito', 'Depósito a ahorro'], ['ahorro_retiro', 'Retiro de ahorro'], ['pago_CMR', 'Pago CMR'], ['pago_TC BBVA', 'Pago TC BBVA']], 'ahorro_deposito')}</div></div>` +
-    montoInp('Monto (S/)') + `<input id="a-fecha" type="date" class="inp font-mono text-xs" value="${todayISO()}">` + submitBtn();
+    montoInp('Monto (S/)') + fechaInp() + submitBtn();
   return '';
 }
 function p2pTc() { const u = num($('a-usdt')?.value), s = num($('a-monto')?.value); if ($('a-tc')) $('a-tc').textContent = 'TC implícito: ' + (u > 0 && s > 0 ? (s / u).toFixed(3) : '—'); }
@@ -588,8 +736,10 @@ $('add-form').addEventListener('submit', async e => {
   const { error } = await sb.from('movimientos').insert(row);
   if (btn) btn.disabled = false;
   if (error) return toast('No se guardó: ' + error.message, false);
+  const keep = $('a-keep')?.checked;
   closeModal('m-add');
   await loadAll();
+  if (keep) openAdd(tipo, { fecha, medio: row.medio, keep: true });
   if (row.tipo === 'gasto' && row.medio === 'Yape') toast(`Guardado. Te quedan ${fmt(semanaDisp())} esta semana`, semanaDisp() >= 0);
   else if (row.tipo === 'gasto' && (row.medio === 'CMR' || row.medio === 'TC BBVA')) {
     const c = S.panel.tarjetas.detalle.find(x => x.medio === row.medio);
