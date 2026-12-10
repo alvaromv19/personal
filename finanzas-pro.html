@@ -70,7 +70,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter:invert(.6); }
     <div class="flex items-center gap-3">
       <div class="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center"><i data-lucide="layout-grid" class="w-4 h-4 text-primary"></i></div>
       <div><h1 class="text-sm font-bold text-white leading-tight">FINANCIAL <span class="text-slate-500">ALVARO</span></h1>
-        <span class="text-[9px] text-success font-mono bg-success/10 px-1 rounded">V10.3 · SUPABASE</span></div>
+        <span class="text-[9px] text-success font-mono bg-success/10 px-1 rounded">V10.4 · SUPABASE</span></div>
     </div>
     <div class="flex items-center gap-1">
       <div class="px-3 flex flex-col items-end"><span class="text-[8px] text-slate-500 font-bold uppercase">TC P2P</span><span class="text-xs font-mono font-bold text-success" id="tc-display">—</span></div>
@@ -411,7 +411,7 @@ function renderTarjetas(t) {
   $('ciclo-rango').textContent = `${dShort(t.ciclo_desde)} → ${dShort(t.ciclo_hasta)}`;
   const due = nextDue(t);
   $('cards').innerHTML = (t.detalle || []).map(c => {
-    const usado = num(c.usado_ciclo), tope = num(c.tope), linea = num(c.linea), deuda = num(c.deuda_total);
+    const usado = num(c.usado_ciclo), usadoEvo = num(c.usado_evo_ciclo), tope = num(c.tope), linea = num(c.linea), deuda = num(c.deuda_total);
     const pTope = pct(usado, tope), libre = tope - usado;
     const clr = pTope >= 100 ? 'bg-danger' : pTope >= 80 ? 'bg-warning' : 'bg-primary';
     return `<div class="card-gradient p-6 fade">
@@ -420,7 +420,7 @@ function renderTarjetas(t) {
         <div class="text-right"><div class="text-sm font-bold text-white tracking-wide">${esc(c.medio === 'CMR' ? 'CMR PLATINUM' : 'BBVA')}</div><div class="text-[10px] text-slate-500 font-mono">Línea ${fmt0(linea)}</div></div>
       </div>
       <div class="mt-6 relative z-10">
-        <span class="label">Usado en el ciclo</span>
+        <span class="label">Usado en el ciclo (personal)${usadoEvo ? ` · + ${fmt0(usadoEvo)} de Evo` : ''}</span>
         <div class="flex items-end justify-between"><div class="text-3xl font-mono font-bold text-white">${fmt(usado)}</div>
           <div class="text-xs font-mono ${libre < 0 ? 'neg' : 'text-slate-400'}">${libre < 0 ? 'Pasaste el tope por ' + fmt(-libre) : 'Quedan ' + fmt(libre) + ' del tope'}</div></div>
         <div class="mt-3 bar"><div class="${clr}" style="width:${pTope}%"></div></div>
@@ -430,7 +430,7 @@ function renderTarjetas(t) {
           <div><div class="label !text-[9px]">Por pagar</div><span class="${num(c.por_pagar) > 0 ? 'text-warning' : ''}">${fmt0(c.por_pagar)}</span> · ${dShort(due)}</div>
         </div>
         ${cardAppLine(c.medio, linea, deuda)}
-        ${memLine(c.medio, usado)}
+        ${memLine(c.medio, usado + usadoEvo)}
       </div></div>`;
   }).join('');
 }
@@ -454,7 +454,7 @@ function memLine(medio, usadoCiclo) {
   }
   const meta = cfg('meta_anual_bbva'), d1 = ymd(cfg('bbva_anual_desde')), d2 = ymd(cfg('bbva_anual_hasta'));
   if (!meta || !d1 || !d2) return '';
-  const acum = cfg('bbva_anual_previo') + S.movs.filter(m => m.tipo === 'gasto' && m.medio === 'TC BBVA' && m.fecha >= d1 && m.fecha <= d2).reduce((a, m) => a + num(m.monto_pen), 0);
+  const acum = cfg('bbva_anual_previo') + S.movs.filter(m => (m.tipo === 'gasto' || m.tipo === 'gasto_evo') && m.medio === 'TC BBVA' && m.fecha >= d1 && m.fecha <= d2).reduce((a, m) => a + num(m.monto_pen), 0);
   const falta = Math.max(0, meta - acum);
   const [y2, m2] = d2.split('-').map(Number), now = new Date();
   const meses = Math.max(1, (y2 - now.getFullYear()) * 12 + (m2 - (now.getMonth() + 1)) + 1);
@@ -613,8 +613,8 @@ function renderCharts() {
   const sumBy = (fn) => MESES.map((_, mi) => rows.filter(m => +m.fecha.slice(5, 7) === mi + 1 && fn(m)).reduce((a, m) => a + num(m.monto_usd), 0));
   charts.e = new Chart($('ch-evo'), { type: 'bar', data: { labels: MESES, datasets: [
     { label: 'Cobros', data: sumBy(m => m.tipo === 'cobro'), backgroundColor: '#10b981', borderRadius: 3 },
-    { label: 'Gastos Evo (USD)', data: sumBy(m => m.tipo === 'gasto_evo' && m.moneda === 'USD'), backgroundColor: '#ef4444', borderRadius: 3 },
-    { label: 'Retiros P2P', data: sumBy(m => m.tipo === 'p2p' && m.p2p_motivo !== 'historico'), backgroundColor: '#3b82f6', borderRadius: 3 },
+    { label: 'Gastos Evo (USD)', data: sumBy(m => m.tipo === 'gasto_evo' && (m.moneda === 'USD' || m.medio === 'CMR' || m.medio === 'TC BBVA')), backgroundColor: '#ef4444', borderRadius: 3 },
+    { label: 'Retiros P2P', data: sumBy(m => m.tipo === 'p2p' && (m.p2p_motivo === 'nomina' || m.p2p_motivo === 'extraordinario')), backgroundColor: '#3b82f6', borderRadius: 3 },
   ] }, options: { ...base, scales: { x: { ticks: { color: '#64748b' }, grid: { display: false } }, y: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,.05)' } } } } });
 }
 
@@ -623,9 +623,9 @@ function renderPeriodo(inRange) {
   const sum = (f, k = 'monto_pen') => inRange.filter(f).reduce((a, m) => a + num(m[k]), 0);
   const gasto = sum(m => m.tipo === 'gasto');
   const cobros = sum(m => m.tipo === 'cobro', 'monto_usd');
-  const gEvo = sum(m => m.tipo === 'gasto_evo' && m.moneda === 'USD', 'monto_usd');
+  const gEvo = sum(m => m.tipo === 'gasto_evo' && (m.moneda === 'USD' || m.medio === 'CMR' || m.medio === 'TC BBVA'), 'monto_usd');
   const p2pN = sum(m => m.tipo === 'p2p' && m.p2p_motivo === 'nomina');
-  const p2pX = sum(m => m.tipo === 'p2p' && m.p2p_motivo !== 'nomina');
+  const p2pX = sum(m => m.tipo === 'p2p' && m.p2p_motivo === 'extraordinario');
   const ahorro = sum(m => m.tipo === 'ahorro_deposito') - sum(m => m.tipo === 'ahorro_retiro');
   const k = (l, v, c = 'text-white') => `<div class="bento p-4"><span class="label">${l}</span><div class="text-xl font-mono font-bold mt-1 ${c}">${v}</div></div>`;
   $('periodo-kpis').innerHTML = k('Gasto personal', fmt0(gasto)) + k('Cobros Evo', fmt0(cobros, 'USD'), 'text-success') +
@@ -723,14 +723,16 @@ function formFor(tipo, pre) {
     fechaInp() +
     `<p class="text-[11px] text-slate-500">Al cobrar: emite el recibo y separa el ${Math.round(cfg('reserva_pct') * 100)}% para la reserva tributaria.</p>` + submitBtn();
   if (tipo === 'gasto_evo') return montoInp('Monto') +
+    `<div><span class="label">Pagado con</span><div class="mt-2">${pills('evomedio', [['evo', 'Cuenta Evo (GrabrFi / RedotPay)'], ['CMR', 'CMR'], ['TC BBVA', 'TC BBVA']], 'evo')}</div></div>` +
     `<div><span class="label">Moneda</span><div class="mt-2">${pills('moneda', ['USD', 'PEN'], 'USD')}</div></div>` +
+    `<p class="text-[11px] text-slate-500">Con tarjeta: no cuenta para tu tope personal, pero sí para la deuda. Págalo con plata de Evo antes del cierre (P2P con motivo "Pagar gasto Evo").</p>` +
     `<div><span class="label">Categoría</span><div class="mt-2">${pills('categoria', CAT_EVO, null)}</div></div>` + fechaDet('Descripción') + submitBtn();
   if (tipo === 'p2p') return `<div class="grid grid-cols-2 gap-3">
       <div><span class="label">USDT vendidos</span><input id="a-usdt" type="number" inputmode="decimal" step="0.01" min="0.01" class="inp font-mono text-xl mt-1" required oninput="p2pTc()"></div>
       <div><span class="label">Soles recibidos</span><input id="a-monto" type="number" inputmode="decimal" step="0.01" min="0.01" class="inp font-mono text-xl mt-1" value="${pre.soles || ''}" required oninput="p2pTc()"></div></div>
       <div class="text-xs font-mono text-slate-400" id="a-tc">TC implícito: —</div>
-      <div><span class="label">Motivo</span><div class="mt-2">${pills('motivo', [['nomina', 'Nómina + servicios (día 1)'], ['extraordinario', 'Extraordinario']], pre.motivo || 'extraordinario')}</div></div>
-      <p class="text-[11px] text-slate-500">Cualquier cambio fuera del día 1 es extraordinario y cuenta como fuga.</p>` + fechaDet() + submitBtn();
+      <div><span class="label">Motivo</span><div class="mt-2">${pills('motivo', [['nomina', 'Nómina + servicios (día 1)'], ['evo', 'Pagar gasto Evo'], ['extraordinario', 'Extraordinario']], pre.motivo || 'extraordinario')}</div></div>
+      <p class="text-[11px] text-slate-500">Fuera del día 1 es extraordinario (fuga), salvo que sea para pagar un gasto de Evo ya registrado.</p>` + fechaDet() + submitBtn();
   if (tipo === 'mov') return `<div><span class="label">Movimiento</span><div class="mt-2">${pills('mov', [['ahorro_deposito', 'Depósito a ahorro'], ['ahorro_retiro', 'Retiro de ahorro'], ['pago_CMR', 'Pago CMR'], ['pago_TC BBVA', 'Pago TC BBVA']], 'ahorro_deposito')}</div></div>` +
     montoInp('Monto (S/)') + fechaInp() + submitBtn();
   return '';
@@ -751,7 +753,8 @@ $('add-form').addEventListener('submit', async e => {
     row = { ...row, tipo: 'cobro', moneda: 'USD', rhe: pv('rhe') };
   } else if (tipo === 'gasto_evo') {
     const categoria = pv('categoria'); if (!categoria) return toast('Elige una categoría', false);
-    row = { ...row, tipo: 'gasto_evo', moneda: pv('moneda'), categoria };
+    const em = pv('evomedio');
+    row = { ...row, tipo: 'gasto_evo', moneda: em === 'evo' ? pv('moneda') : 'PEN', categoria, medio: em === 'evo' ? null : em };
   } else if (tipo === 'p2p') {
     const usdt = num($('a-usdt').value); if (!(usdt > 0)) return toast('USDT inválido', false);
     row = { ...row, tipo: 'p2p', moneda: 'PEN', usdt, p2p_motivo: pv('motivo') };
